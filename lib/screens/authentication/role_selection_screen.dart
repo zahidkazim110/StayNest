@@ -133,7 +133,11 @@ class RoleSelectionScreen extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF0B3B36),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0B6F66), Color(0xFF0B3B36)],
+        ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -143,30 +147,11 @@ class RoleSelectionScreen extends StatelessWidget {
           ),
         ],
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/hostels/cover_campus_view.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment.bottomCenter,
-              cacheWidth: 900,
-            ),
-          ),
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xF00B3B36), Color(0xCC0B3B36), Color(0x330B3B36)],
-                  stops: [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-          ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(22, 24, 22, 70),
+            padding: EdgeInsets.fromLTRB(22, 24, 22, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -190,6 +175,15 @@ class RoleSelectionScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          SizedBox(
+            height: 96,
+            child: Image.asset(
+              'assets/images/hostels/cover_campus_view.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.bottomCenter,
+              cacheWidth: 900,
             ),
           ),
         ],

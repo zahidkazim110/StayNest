@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 
+import '../../components/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
+import '../room_selection/room_selection_screen.dart' show roomPictureFor;
 import '../../models/hostel.dart';
 import '../../models/profile_storage.dart';
 import '../payment/payment_screen.dart';
@@ -72,6 +74,11 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
+  String _money(int value) => value.toString().replaceAllMapped(
+        RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
+
   String get formattedDate {
     if (checkInDate == null) return 'Select check-in date';
 
@@ -102,39 +109,78 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.hostel.name,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+            Reveal(
+              index: 0,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.border),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x12172B2A),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.hostel.area,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            roomPictureFor(widget.roomType),
+                            width: 76,
+                            height: 76,
+                            fit: BoxFit.cover,
+                            cacheWidth: 260,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.hostel.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  height: 1.25,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                widget.hostel.area,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const Divider(height: 25),
-                  _summaryRow('Room Type', widget.roomType),
-                  const SizedBox(height: 12),
-                  _summaryRow(
-                    'Monthly Rent',
-                    'PKR ${widget.hostel.monthlyRent}',
-                  ),
-                ],
+                    const Divider(height: 26),
+                    _summaryRow('Room Type', widget.roomType),
+                    const SizedBox(height: 12),
+                    _summaryRow(
+                      'Monthly Rent',
+                      'PKR ${_money(widget.hostel.rentFor(widget.roomType))}',
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 28),
@@ -153,11 +199,6 @@ class _BookingScreenState extends State<BookingScreen> {
               decoration: InputDecoration(
                 labelText: 'Full Name',
                 prefixIcon: const AppIcon(AppIcons.personOutline),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -174,11 +215,6 @@ class _BookingScreenState extends State<BookingScreen> {
                 labelText: 'Phone Number',
                 prefixIcon: const AppIcon(AppIcons.phoneOutlined),
                 hintText: '03XXXXXXXXX',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
               ),
               validator: (value) {
                 if (value == null || value.trim().length < 10) {
@@ -204,9 +240,10 @@ class _BookingScreenState extends State<BookingScreen> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 17),
+                backgroundColor: Colors.white,
                 side: const BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(17),
                 ),
               ),
             ),
@@ -243,7 +280,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
                 child: const Text(
@@ -269,11 +306,15 @@ class _BookingScreenState extends State<BookingScreen> {
           label,
           style: const TextStyle(color: AppColors.textSecondary),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
       ],

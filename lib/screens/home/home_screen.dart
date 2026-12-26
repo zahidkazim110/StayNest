@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../components/cards/hostel_card.dart';
+import '../../components/cards/hostel_card_skeleton.dart';
 import '../../components/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -34,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const int _featuredCount = 6;
 
   List<Hostel> hostels = [];
+  bool _loadingHostels = true;
 
   @override
   void initState() {
@@ -55,7 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadHostels() async {
     final loaded = await HostelCatalog.load();
     if (!mounted) return;
-    setState(() => hostels = loaded);
+    setState(() {
+      hostels = loaded;
+      _loadingHostels = false;
+    });
   }
 
   double _score(Hostel hostel) {
@@ -186,7 +191,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            if (results.isEmpty)
+            if (_loadingHostels)
+              const SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      HostelCardSkeleton(),
+                      SizedBox(height: 16),
+                      HostelCardSkeleton(),
+                    ],
+                  ),
+                ),
+              )
+            else if (results.isEmpty)
               SliverToBoxAdapter(child: _emptyState())
             else
               SliverPadding(
@@ -347,7 +365,11 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF0B3B36),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0B6F66), Color(0xFF0B3B36)],
+        ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -357,50 +379,27 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/hostels/cover_university_living.jpg',
-              fit: BoxFit.cover,
-              alignment: Alignment.centerRight,
-              cacheWidth: 900,
-            ),
-          ),
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Color(0xF20B3B36),
-                    Color(0xE60B3B36),
-                    Color(0x660B3B36),
-                  ],
-                  stops: [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-          ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 218),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 24, 18, 22),
-              child: FractionallySizedBox(
-                widthFactor: 0.74,
-                alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.all(14),
+      // The picture sits beside the words, never behind them.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 11,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 0, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      'Find a place\nto call home.',
+                      'Find a place to call home.',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 28,
+                        fontSize: 25,
                         height: 1.14,
-                        letterSpacing: -0.8,
+                        letterSpacing: -0.7,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -409,16 +408,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Discover student hostels around your campus.',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.86),
-                        fontSize: 13,
+                        fontSize: 12.5,
                         height: 1.45,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     Pressable(
                       onTap: openDiscovery,
                       child: Container(
-                        height: 44,
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        height: 42,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
@@ -433,15 +432,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: AppColors.primaryDark,
-                                  fontSize: 13,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8),
+                            SizedBox(width: 6),
                             AppIcon(
                               AppIcons.arrowForwardRounded,
-                              size: 16,
+                              size: 15,
                               color: AppColors.primaryDark,
                             ),
                           ],
@@ -452,8 +451,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 8,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  'assets/images/hostels/cover_university_living.jpg',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  cacheWidth: 500,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
