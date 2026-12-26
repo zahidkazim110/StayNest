@@ -14,6 +14,9 @@ class HostelActivityStorage {
 
   static Map<String, dynamic> _toMap(Hostel hostel) {
     return {
+      'id': hostel.id,
+      'ownerListingId': hostel.ownerListingId,
+      'imagePaths': hostel.imagePaths,
       'name': hostel.name,
       'area': hostel.area,
       'monthlyRent': hostel.monthlyRent,
@@ -33,6 +36,9 @@ class HostelActivityStorage {
 
   static Hostel _fromMap(Map<String, dynamic> map) {
     return Hostel(
+      id: map['id']?.toString(),
+      ownerListingId: map['ownerListingId']?.toString(),
+      imagePaths: List<String>.from(map['imagePaths'] ?? const []),
       name: map['name']?.toString() ?? '',
       area: map['area']?.toString() ?? '',
       monthlyRent: (map['monthlyRent'] as num?)?.toInt() ?? 0,

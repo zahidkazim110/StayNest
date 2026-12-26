@@ -10,6 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/owner_hostel.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
+
+export 'owner_bookings_screen.dart';
 
 class OwnerHostelsScreen extends StatefulWidget {
   const OwnerHostelsScreen({super.key});
@@ -70,10 +74,10 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
     floatingActionButton: FloatingActionButton.extended(
       onPressed: _add, backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
-      icon: const Icon(Icons.add_home_work_rounded), label: const Text('Add hostel')),
+      icon: const AppIcon(AppIcons.addHomeWorkRounded), label: const Text('Add hostel')),
     body: _loading ? const Center(child: CircularProgressIndicator())
       : _hostels.isEmpty ? _EmptyOwnerState(
-          icon: Icons.apartment_rounded, title: 'No hostel listings yet',
+          icon: AppIcons.apartmentRounded, title: 'No hostel listings yet',
           message: 'Create your first listing. Add its address, Google Maps location, facilities and rooms.',
           actionLabel: 'Create first listing', onAction: _add)
       : RefreshIndicator(
@@ -95,8 +99,8 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                       clipBehavior: Clip.antiAlias,
                       child: hostel.imagePaths.isNotEmpty
                           ? Image.file(File(hostel.imagePaths.first), fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const Icon(Icons.apartment_rounded, color: AppColors.primary))
-                          : const Icon(Icons.apartment_rounded, color: AppColors.primary)),
+                              errorBuilder: (_, _, _) => const AppIcon(AppIcons.apartmentRounded, color: AppColors.primary))
+                          : const AppIcon(AppIcons.apartmentRounded, color: AppColors.primary)),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(hostel.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
@@ -104,7 +108,7 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                       Text('${hostel.city} • ${hostel.address}', maxLines: 2,
                         overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ])),
-                    PopupMenuButton<String>(
+                    PopupMenuButton<String>(icon: const AppIcon(AppIcons.moreVertical),
                       onSelected: (value) {
                         if (value == 'edit') _edit(hostel);
                         if (value == 'delete') _delete(hostel);
@@ -118,20 +122,20 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                   if (hostel.imagePaths.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Row(children: [
-                      const Icon(Icons.photo_library_outlined, size: 15, color: AppColors.textSecondary),
+                      const AppIcon(AppIcons.photoLibraryOutlined, size: 15, color: AppColors.textSecondary),
                       const SizedBox(width: 5),
-                      Text('${hostel.imagePaths.length} photos added', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      Text('${hostel.imagePaths.length} photos added', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ]),
                   ],
                   const SizedBox(height: 14),
                   Row(children: [
-                    _MiniInfo(icon: Icons.meeting_room_outlined, label: '${hostel.rooms.length} rooms'),
+                    _MiniInfo(icon: AppIcons.meetingRoomOutlined, label: '${hostel.rooms.length} rooms'),
                     const SizedBox(width: 15),
-                    _MiniInfo(icon: Icons.bed_outlined,
+                    _MiniInfo(icon: AppIcons.bedOutlined,
                       label: '${hostel.rooms.fold<int>(0, (sum, room) => sum + room.availableBeds)} beds free'),
                     const Spacer(),
                     Text('${hostel.facilities.length} facilities',
-                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ]),
                   const SizedBox(height: 14),
                   SizedBox(width: double.infinity, child: OutlinedButton.icon(
@@ -140,7 +144,7 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                         builder: (_) => ManageRoomsScreen(hostel: hostel)));
                       _load();
                     },
-                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    icon: const AppIcon(AppIcons.tuneRounded, size: 18),
                     label: const Text('Manage rooms and availability'),
                   )),
                 ]),
@@ -351,7 +355,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
     backgroundColor: AppColors.background,
     appBar: AppBar(title: Text(widget.existing == null ? 'Add New Hostel' : 'Edit Hostel')),
     body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(20, 10, 20, 32), children: [
-      const _FormIntro(icon: Icons.add_business_rounded, title: 'List your property',
+      const _FormIntro(icon: AppIcons.addBusinessRounded, title: 'List your property',
         subtitle: 'Give students the details they need to find a safe, comfortable place to stay.'),
       const SizedBox(height: 22),
       _FieldLabel('Hostel name *'),
@@ -360,7 +364,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
         validator: (v) => (v == null || v.trim().length < 3) ? 'Enter a hostel name' : null),
       const SizedBox(height: 16),
       _FieldLabel('City *'),
-      DropdownButtonFormField<String>(
+      DropdownButtonFormField<String>(icon: const AppIcon(AppIcons.dropdown),
         initialValue: _city, decoration: const InputDecoration(),
         items: const ['Islamabad', 'Rawalpindi', 'Lahore', 'Karachi', 'Peshawar', 'Other']
           .map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
@@ -378,7 +382,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
         decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: const [
-            Icon(Icons.location_on_rounded, color: AppColors.primary),
+            AppIcon(AppIcons.locationOnRounded, color: AppColors.primary),
             SizedBox(width: 8),
             Expanded(child: Text('Add a precise map pin', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary))),
           ]),
@@ -390,12 +394,12 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
             onPressed: _gettingLocation ? null : _useCurrentLocation,
             icon: _gettingLocation
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.my_location_rounded),
+              : const AppIcon(AppIcons.myLocationRounded),
             label: Text(_gettingLocation ? 'Getting location...' : 'Use current GPS location')),
           const SizedBox(height: 10),
           TextFormField(controller: _maps, onChanged: (_) => _readCoordinatesFromLink(),
             keyboardType: TextInputType.url,
-            decoration: const InputDecoration(hintText: 'Paste Google Maps link or coordinates', prefixIcon: Icon(Icons.map_outlined)),
+            decoration: const InputDecoration(hintText: 'Paste Google Maps link or coordinates', prefixIcon: AppIcon(AppIcons.mapOutlined)),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'Add a Google Maps link or use GPS';
               if (!v.contains('maps.google.') && !v.contains('google.com/maps') && !v.contains('goo.gl') && !RegExp(r'-?\d{1,2}\.\d+\s*[,/]\s*-?\d{1,3}\.\d+').hasMatch(v)) {
@@ -406,12 +410,12 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
           if (_lat != null && _lng != null) ...[
             const SizedBox(height: 9),
             Row(children: [
-              const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 17),
+              const AppIcon(AppIcons.checkCircleRounded, color: AppColors.success, size: 17),
               const SizedBox(width: 6),
               Expanded(child: Text('Pin: ${_lat!.toStringAsFixed(6)}, ${_lng!.toStringAsFixed(6)}',
-                style: const TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w600))),
+                style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600))),
               IconButton(tooltip: 'Copy coordinates', onPressed: () => Clipboard.setData(
-                ClipboardData(text: '$_lat,$_lng')), icon: const Icon(Icons.copy_rounded, size: 17)),
+                ClipboardData(text: '$_lat,$_lng')), icon: const AppIcon(AppIcons.copyRounded, size: 17)),
             ]),
           ],
         ]),
@@ -419,7 +423,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
       const SizedBox(height: 20),
       _FieldLabel('Contact phone *'),
       TextFormField(controller: _phone, keyboardType: TextInputType.phone,
-        decoration: const InputDecoration(hintText: '+92 3XX XXXXXXX', prefixIcon: Icon(Icons.phone_outlined)),
+        decoration: const InputDecoration(hintText: '+92 3XX XXXXXXX', prefixIcon: AppIcon(AppIcons.phoneOutlined)),
         validator: (v) => (v == null || v.replaceAll(RegExp(r'\D'), '').length < 10) ? 'Enter a valid contact number' : null),
       const SizedBox(height: 16),
       _FieldLabel('About this hostel'),
@@ -459,7 +463,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
             const SizedBox(height: 5),
             const Text(
               'Photos are stored on this device with your listing. They are not uploaded to a server yet.',
-              style: TextStyle(fontSize: 11, height: 1.4, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.textSecondary),
             ),
             if (_imagePaths.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -484,7 +488,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
                             color: AppColors.primaryLight,
-                            child: const Icon(Icons.broken_image_outlined, color: AppColors.primary),
+                            child: const AppIcon(AppIcons.brokenImageOutlined, color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -499,7 +503,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
                             onTap: () => _removePhoto(photoPath),
                             child: const Padding(
                               padding: EdgeInsets.all(5),
-                              child: Icon(Icons.close, color: Colors.white, size: 16),
+                              child: AppIcon(AppIcons.close, color: Colors.white, size: 16),
                             ),
                           ),
                         ),
@@ -516,7 +520,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
                 onPressed: _pickingPhotos || _imagePaths.length >= 8 ? null : _pickPhotos,
                 icon: _pickingPhotos
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.add_photo_alternate_outlined),
+                    : const AppIcon(AppIcons.addPhotoAlternateOutlined),
                 label: Text(_pickingPhotos ? 'Adding photos...' : 'Choose photos from gallery'),
               ),
             ),
@@ -540,7 +544,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
           : Text(widget.existing == null ? 'Save hostel listing' : 'Update hostel listing'))),
       const SizedBox(height: 9),
       const Text('You can add room types, rent and bed availability after saving.',
-        textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+        textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
     ])),
   );
 }
@@ -576,7 +580,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: name, decoration: const InputDecoration(labelText: 'Room number / name', hintText: 'e.g. Room 101')),
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(initialValue: type,
+          DropdownButtonFormField<String>(icon: const AppIcon(AppIcons.dropdown), initialValue: type,
             decoration: const InputDecoration(labelText: 'Room type'),
             items: const ['Single', 'Double', 'Triple', 'Shared', 'Family']
               .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -660,7 +664,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
       appBar: AppBar(title: const Text('Manage Rooms')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addRoom, backgroundColor: AppColors.primary, foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded), label: const Text('Add room')),
+        icon: const AppIcon(AppIcons.addRounded), label: const Text('Add room')),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 100), children: [
         Text(_hostel.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
         const SizedBox(height: 4),
@@ -675,7 +679,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
         ]),
         const SizedBox(height: 20),
         if (_hostel.rooms.isEmpty)
-          _EmptyOwnerState(icon: Icons.bedroom_parent_outlined, title: 'No rooms added',
+          _EmptyOwnerState(icon: AppIcons.bedroomParentOutlined, title: 'No rooms added',
             message: 'Add room numbers, room types, monthly rent and available beds to make your listing useful.',
             actionLabel: 'Add first room', onAction: _addRoom)
         else ..._hostel.rooms.map((room) => Container(
@@ -686,13 +690,13 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
             Row(children: [
               Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(
                 color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.meeting_room_rounded, color: AppColors.primary)),
+                child: const AppIcon(AppIcons.meetingRoomRounded, color: AppColors.primary)),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(room.roomName, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 Text(room.roomType, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ])),
-              PopupMenuButton<String>(onSelected: (v) {
+              PopupMenuButton<String>(icon: const AppIcon(AppIcons.moreVertical), onSelected: (v) {
                 if (v == 'availability') _changeAvailability(room);
                 if (v == 'delete') _deleteRoom(room);
               }, itemBuilder: (_) => const [
@@ -706,7 +710,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
               const Spacer(),
               Text('${room.availableBeds} of ${room.capacity} beds free',
-                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ]),
             const SizedBox(height: 8),
             ClipRRect(borderRadius: BorderRadius.circular(8),
@@ -714,25 +718,13 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
                 minHeight: 7, color: AppColors.primary, backgroundColor: AppColors.primaryLight)),
             if (room.facilities.isNotEmpty) ...[
               const SizedBox(height: 9),
-              Text(room.facilities.join(' • '), style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              Text(room.facilities.join(' • '), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ],
           ]),
         )),
       ]),
     );
   }
-}
-
-class OwnerBookingsScreen extends StatelessWidget {
-  const OwnerBookingsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background, appBar: AppBar(title: const Text('Booking Requests')),
-    body: const _EmptyOwnerState(
-      icon: Icons.event_note_rounded, title: 'No booking requests yet',
-      message: 'Student requests will appear here when StayNest is connected to its booking backend. You will be able to review, approve or decline each request.',
-    ),
-  );
 }
 
 class OwnerProfileScreen extends StatefulWidget {
@@ -783,27 +775,27 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     backgroundColor: AppColors.background, appBar: AppBar(title: const Text('Owner Profile')),
     body: _loading ? const Center(child: CircularProgressIndicator())
       : ListView(padding: const EdgeInsets.all(20), children: [
-        const _FormIntro(icon: Icons.manage_accounts_rounded, title: 'Your owner account',
+        const _FormIntro(icon: AppIcons.manageAccountsRounded, title: 'Your owner account',
           subtitle: 'Keep your contact information up to date so students can reach you.'),
         const SizedBox(height: 24),
         const _FieldLabel('Full name'),
         TextField(controller: _name, textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Your name', prefixIcon: Icon(Icons.person_outline))),
+          decoration: const InputDecoration(hintText: 'Your name', prefixIcon: AppIcon(AppIcons.personOutline))),
         const SizedBox(height: 16),
         const _FieldLabel('Phone number'),
         TextField(controller: _phone, keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(hintText: '+92 3XX XXXXXXX', prefixIcon: Icon(Icons.phone_outlined))),
+          decoration: const InputDecoration(hintText: '+92 3XX XXXXXXX', prefixIcon: AppIcon(AppIcons.phoneOutlined))),
         const SizedBox(height: 16),
         const _FieldLabel('Email address'),
         TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(hintText: 'name@example.com', prefixIcon: Icon(Icons.email_outlined))),
+          decoration: const InputDecoration(hintText: 'name@example.com', prefixIcon: AppIcon(AppIcons.emailOutlined))),
         const SizedBox(height: 25),
         SizedBox(height: 52, child: ElevatedButton(
           onPressed: _saving ? null : _save,
           child: _saving ? const CircularProgressIndicator(color: Colors.white) : const Text('Save profile'))),
         const SizedBox(height: 18),
         const Text('Profile details are currently stored locally on this device. Cloud account sync will be enabled with the StayNest backend.',
-          textAlign: TextAlign.center, style: TextStyle(fontSize: 11, height: 1.5, color: AppColors.textMuted)),
+          textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.textMuted)),
       ]),
   );
 }
@@ -815,7 +807,7 @@ class _FormIntro extends StatelessWidget {
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(
       color: AppColors.primaryLight, borderRadius: BorderRadius.circular(15)),
-      child: Icon(icon, color: AppColors.primary, size: 27)),
+      child: AppIcon(icon, color: AppColors.primary, size: 27)),
     const SizedBox(width: 13),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
@@ -832,7 +824,7 @@ class _SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
     const SizedBox(height: 4),
-    Text(subtitle, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+    Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
   ]);
 }
 
@@ -851,8 +843,8 @@ class _MiniInfo extends StatelessWidget {
   const _MiniInfo({required this.icon, required this.label});
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(icon, size: 15, color: AppColors.primary), const SizedBox(width: 4),
-    Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+    AppIcon(icon, size: 15, color: AppColors.primary), const SizedBox(width: 4),
+    Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
   ]);
 }
 
@@ -865,7 +857,7 @@ class _RoomSummary extends StatelessWidget {
     child: Column(children: [
       Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary)),
       const SizedBox(height: 3),
-      Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+      Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]));
 }
 
@@ -877,7 +869,7 @@ class _EmptyOwnerState extends StatelessWidget {
   Widget build(BuildContext context) => Center(child: Padding(
     padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Container(padding: const EdgeInsets.all(20), decoration: const BoxDecoration(
-        color: AppColors.primaryLight, shape: BoxShape.circle), child: Icon(icon, size: 35, color: AppColors.primary)),
+        color: AppColors.primaryLight, shape: BoxShape.circle), child: AppIcon(icon, size: 35, color: AppColors.primary)),
       const SizedBox(height: 17),
       Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: 8),

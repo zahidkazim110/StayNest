@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../components/app_icon.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
 import '../hostel_details/hostel_details_screen.dart';
 
@@ -14,6 +16,7 @@ class HostelComparisonScreen extends StatefulWidget {
 
 class _HostelComparisonScreenState extends State<HostelComparisonScreen> {
   final Set<Hostel> selected = {};
+  String query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +27,30 @@ class _HostelComparisonScreenState extends State<HostelComparisonScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           const Text('Select up to three hostels to compare their key details.', style: TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 16),
-          ...widget.hostels.map((hostel) {
+          const SizedBox(height: 12),
+          if (selected.length >= 2) ...[
+            _comparisonTable(),
+            const SizedBox(height: 16),
+          ],
+          TextField(
+            onChanged: (value) => setState(() => query = value.trim().toLowerCase()),
+            decoration: InputDecoration(
+              hintText: 'Search by name or area',
+              prefixIcon: const AppIcon(AppIcons.searchRounded),
+              filled: true,
+              fillColor: AppColors.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text('${selected.length} of 3 selected', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          const SizedBox(height: 8),
+          ...widget.hostels
+              .where((hostel) => query.isEmpty || hostel.name.toLowerCase().contains(query) || hostel.area.toLowerCase().contains(query))
+              .map((hostel) {
             final active = selected.contains(hostel);
             return Card(
               color: AppColors.surface,
@@ -42,15 +67,15 @@ class _HostelComparisonScreenState extends State<HostelComparisonScreen> {
                       selected.remove(hostel);
                     }
                   });
-                  if (value == true && selected.length > 3) {
-                    selected.remove(hostel);
+                  if (value == true && !selected.contains(hostel)) {
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(const SnackBar(content: Text('You can compare up to three hostels. Untick one first.')));
                   }
                 },
               ),
             );
           }),
-          const SizedBox(height: 12),
-          if (selected.length >= 2) _comparisonTable(),
           const SizedBox(height: 16),
           if (selected.length == 1)
             const Text('Select at least one more hostel to see a comparison.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),

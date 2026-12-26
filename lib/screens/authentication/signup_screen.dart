@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/buttons/primary_button.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/app_messages.dart';
+import '../../core/utils/validators.dart';
 import '../../models/auth_storage.dart';
 import '../../models/profile_storage.dart';
+import '../../models/session_storage.dart';
 import '../../models/student_profile.dart';
 import '../../models/user_role.dart';
 import '../home/home_screen.dart';
 import '../owner/owner_dashboard_screen.dart';
 import 'login_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class SignupScreen extends StatefulWidget {
   final UserRole selectedRole;
@@ -30,6 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -42,6 +49,7 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _handleSignup() async {
+    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
     final profile = StudentProfile(
@@ -55,45 +63,53 @@ class _SignupScreenState extends State<SignupScreen> {
       cnic: '',
     );
 
+    FocusScope.of(context).unfocus();
+    setState(() => _isLoading = true);
+
     try {
+      if (await AuthStorage.isEmailRegistered(_emailController.text)) {
+        if (!mounted) return;
+
+        AppMessages.show(
+          context,
+          'An account with this email already exists. Please sign in instead.',
+        );
+        return;
+      }
+
       await ProfileStorage.saveProfile(profile);
 
       await AuthStorage.saveCredentials(
         _emailController.text.trim(),
         _passwordController.text,
+        role: widget.selectedRole,
       );
 
       if (!mounted) return;
 
-      final destination = widget.selectedRole == UserRole.hostelOwner
+      await SessionStorage.saveSession(widget.selectedRole);
+
+      if (!mounted) return;
+
+      final Widget destination = widget.selectedRole == UserRole.hostelOwner
           ? const OwnerDashboardScreen()
           : const HomeScreen();
 
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => destination),
+        (route) => false,
       );
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to save profile: $e')),
+      AppMessages.show(
+        context,
+        'Could not create your account. Please try again.',
       );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  String? _validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email address';
-    }
-
-    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
-    if (!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email address';
-    }
-
-    return null;
   }
 
   Widget _fieldLabel(String label) {
@@ -116,27 +132,33 @@ class _SignupScreenState extends State<SignupScreen> {
     required bool obscure,
     required VoidCallback onToggle,
     required String? Function(String?) validator,
+    required String semanticsId,
+    String? helperText,
     TextInputAction textInputAction = TextInputAction.next,
   }) {
-    return TextFormField(
+    return Semantics(identifier: semanticsId, child: TextFormField(
       controller: controller,
+      enabled: !_isLoading,
+      scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 170),
+      inputFormatters: [LengthLimitingTextInputFormatter(64)],
       obscureText: obscure,
       textInputAction: textInputAction,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        helperText: helperText,
+        prefixIcon: const AppIcon(AppIcons.lockOutlineRounded),
         suffixIcon: IconButton(
           tooltip: obscure ? 'Show password' : 'Hide password',
           onPressed: onToggle,
-          icon: Icon(
+          icon: AppIcon(
             obscure
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
+                ? AppIcons.visibilityOffOutlined
+                : AppIcons.visibilityOutlined,
           ),
         ),
       ),
       validator: validator,
-    );
+    ));
   }
 
   @override
@@ -145,6 +167,7 @@ class _SignupScreenState extends State<SignupScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
           child: Form(
@@ -161,7 +184,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     side: const BorderSide(color: AppColors.border),
                     fixedSize: const Size(44, 44),
                   ),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                  icon: const AppIcon(AppIcons.arrowBackRounded, size: 20),
                 ),
                 const SizedBox(height: 20),
                 Center(
@@ -183,8 +206,8 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.person_add_alt_1_rounded,
+                    child: const AppIcon(
+                      AppIcons.personAddAlt1Rounded,
                       color: Colors.white,
                       size: 30,
                     ),
@@ -249,90 +272,68 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                       const SizedBox(height: 22),
                       _fieldLabel('Full name'),
-                      TextFormField(
+                      Semantics(identifier: 'signup_name', child: TextFormField(
                         controller: _nameController,
+                        enabled: !_isLoading,
+                        inputFormatters: [LengthLimitingTextInputFormatter(60)],
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           hintText: 'Enter your full name',
-                          prefixIcon: Icon(Icons.person_outline_rounded),
+                          prefixIcon: AppIcon(AppIcons.personOutlineRounded),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your full name';
-                          }
-
-                          if (value.trim().length < 3) {
-                            return 'Name must contain at least 3 characters';
-                          }
-
-                          return null;
-                        },
-                      ),
+                        validator: Validators.fullName,
+                      )),
                       const SizedBox(height: 17),
                       _fieldLabel('Email address'),
-                      TextFormField(
+                      Semantics(identifier: 'signup_email', child: TextFormField(
                         controller: _emailController,
+                        enabled: !_isLoading,
+                        inputFormatters: [LengthLimitingTextInputFormatter(100)],
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           hintText: 'name@example.com',
-                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                          prefixIcon: AppIcon(AppIcons.mailOutlineRounded),
                         ),
-                        validator: _validateEmail,
-                      ),
+                        validator: Validators.email,
+                      )),
                       const SizedBox(height: 17),
                       _fieldLabel('Phone number'),
-                      TextFormField(
+                      Semantics(identifier: 'signup_phone', child: TextFormField(
                         controller: _phoneController,
+                        enabled: !_isLoading,
+                        inputFormatters: [LengthLimitingTextInputFormatter(20)],
                         keyboardType: TextInputType.phone,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           hintText: 'Enter your phone number',
-                          prefixIcon: Icon(Icons.phone_outlined),
+                          prefixIcon: AppIcon(AppIcons.phoneOutlined),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your phone number';
-                          }
-
-                          final digits = value.replaceAll(RegExp(r'\D'), '');
-
-                          if (digits.length < 10 || digits.length > 15) {
-                            return 'Please enter a valid phone number';
-                          }
-
-                          return null;
-                        },
-                      ),
+                        validator: Validators.phone,
+                      )),
                       const SizedBox(height: 17),
                       _fieldLabel('Password'),
                       _passwordField(
                         controller: _passwordController,
                         hint: 'Create a password',
+                        helperText:
+                            'At least 8 characters with a letter and a number',
+                        semanticsId: 'signup_password',
                         obscure: _obscurePassword,
                         onToggle: () {
                           setState(() {
                             _obscurePassword = !_obscurePassword;
                           });
                         },
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please create a password';
-                          }
-
-                          if (value.length < 6) {
-                            return 'Password must contain at least 6 characters';
-                          }
-
-                          return null;
-                        },
+                        validator: Validators.password,
                       ),
                       const SizedBox(height: 17),
                       _fieldLabel('Confirm password'),
                       _passwordField(
                         controller: _confirmPasswordController,
                         hint: 'Re-enter your password',
+                        semanticsId: 'signup_confirm_password',
                         obscure: _obscureConfirmPassword,
                         textInputAction: TextInputAction.done,
                         onToggle: () {
@@ -341,23 +342,18 @@ class _SignupScreenState extends State<SignupScreen> {
                                 !_obscureConfirmPassword;
                           });
                         },
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please confirm your password';
-                          }
-
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-
-                          return null;
-                        },
+                        validator: (value) => Validators.confirmPassword(
+                          value,
+                          _passwordController.text,
+                        ),
                       ),
                       const SizedBox(height: 25),
                       PrimaryButton(
                         text: 'Create Account',
-                        icon: Icons.arrow_forward_rounded,
+                        icon: AppIcons.arrowForwardRounded,
                         onPressed: _handleSignup,
+                        isLoading: _isLoading,
+                        semanticsId: 'btn_create_account',
                         height: 56,
                       ),
                       const SizedBox(height: 16),
@@ -373,6 +369,11 @@ class _SignupScreenState extends State<SignupScreen> {
                           ),
                           TextButton(
                             onPressed: () {
+                              if (Navigator.canPop(context)) {
+                                Navigator.pop(context);
+                                return;
+                              }
+
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
@@ -399,8 +400,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.verified_user_outlined,
+                      AppIcon(
+                        AppIcons.verifiedUserOutlined,
                         color: AppColors.success,
                         size: 15,
                       ),
@@ -409,7 +410,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         'Quick and simple account setup',
                         style: TextStyle(
                           color: AppColors.textMuted,
-                          fontSize: 10,
+                          fontSize: 12,
                         ),
                       ),
                     ],
