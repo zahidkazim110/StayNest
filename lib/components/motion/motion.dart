@@ -102,6 +102,7 @@ class Pressable extends StatefulWidget {
 
 class _PressableState extends State<Pressable> {
   bool _down = false;
+  bool _focused = false;
 
   void _set(bool value) {
     if (_down == value) return;
@@ -111,22 +112,47 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final animate = !reduceMotion(context);
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _set(true),
-      onPointerUp: (_) => _set(false),
-      onPointerCancel: (_) => _set(false),
-      child: AnimatedScale(
-        scale: _down && animate ? widget.scale : 1,
-        duration: Duration(milliseconds: _down ? 90 : 220),
-        curve: _down ? Curves.easeOut : Curves.easeOutBack,
-        child: widget.onTap == null
-            ? widget.child
-            : GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onTap,
-                child: widget.child,
-              ),
+    final enabled = widget.onTap != null;
+    Widget body = AnimatedScale(
+      scale: _down && animate ? widget.scale : 1,
+      duration: Duration(milliseconds: _down ? 90 : 220),
+      curve: _down ? Curves.easeOut : Curves.easeOutBack,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: _focused
+              ? Border.all(color: AppColors.primary, width: 2)
+              : null,
+        ),
+        child: widget.child,
+      ),
+    );
+    if (!enabled) return body;
+    // Touch, keyboard (Enter / Space) and screen readers all reach onTap.
+    return Semantics(
+      button: true,
+      child: FocusableActionDetector(
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap!();
+              return null;
+            },
+          ),
+        },
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _set(true),
+          onPointerUp: (_) => _set(false),
+          onPointerCancel: (_) => _set(false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: body,
+          ),
+        ),
       ),
     );
   }

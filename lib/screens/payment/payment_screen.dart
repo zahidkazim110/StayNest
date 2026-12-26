@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import '../../components/motion/motion.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
@@ -97,11 +98,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          icon: const AppIcon(
-            AppIcons.checkCircle,
-            color: AppColors.success,
-            size: 55,
-          ),
+          icon: const DrawnCheck(size: 68),
           title: const Text('Request sent'),
           content: Text(
             'Your booking request ${booking.reference} for '

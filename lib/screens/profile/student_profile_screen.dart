@@ -128,9 +128,6 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
           'My Profile',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

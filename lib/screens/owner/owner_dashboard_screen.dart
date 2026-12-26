@@ -1,6 +1,8 @@
 import '../../components/motion/motion.dart';
 import 'package:flutter/material.dart';
 
+import '../../components/layout/stat_grid.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../models/booking_record.dart';
@@ -114,12 +116,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const Padding(padding: EdgeInsets.all(25), child: Center(child: CircularProgressIndicator()))
                 else
-                  GridView(
-                    shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: context.cardColumns * 2,
-                      crossAxisSpacing: 11, mainAxisSpacing: 11, mainAxisExtent: 80 + 62 * MediaQuery.textScalerOf(context).scale(1),
-                    ),
+                  StatGrid(
+                    columns: context.cardColumns * 2, gap: 11,
                     children: [
                       _StatCard(title: 'My hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
                       _StatCard(title: 'Rooms listed', value: rooms.toString(), icon: AppIcons.meetingRoomRounded),
