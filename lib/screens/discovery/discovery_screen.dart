@@ -4,6 +4,7 @@ import '../../components/app_icon.dart';
 import '../../components/buttons/favorite_button.dart';
 import '../../components/cards/hostel_card.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
 import '../../models/hostel_activity_storage.dart';
@@ -490,13 +491,17 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     ? _emptyState()
                     : RefreshIndicator(
                         onRefresh: _load,
-                        child: ListView.builder(
+                        child: ListView.custom(
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                          itemCount: results.length,
-                          itemBuilder: (context, index) {
+                          childrenDelegate: adaptiveRows(
+                            columns: context.cardColumns,
+                            itemCount: results.length,
+                            gap: 16,
+                            itemBuilder: (context, index) {
                             final hostel = results[index];
                             return Stack(
+                              fit: StackFit.passthrough,
                               children: [
                                 HostelCard(
                                   name: hostel.name,
@@ -521,6 +526,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                               ],
                             );
                           },
+                          ),
                         ),
                       ),
           ),
