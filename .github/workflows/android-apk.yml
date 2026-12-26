@@ -46,12 +46,11 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      # The source PNG (assets/app_icon/staynest_icon.png) is damaged. Keep APK
-      # builds running with the checked-in launcher assets until it is replaced
-      # with a fresh export of the logo.
+      # Writes the launcher icon from assets/app_icon/. If the source image is
+      # ever damaged again this step fails instead of shipping the default
+      # Flutter icon without anyone noticing.
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
-        continue-on-error: true
 
       # Flutter 3.47+ marks `package:flutter/material.dart` as deprecated in
       # favour of `material_ui`, which reports an info-level hint in every file.
