@@ -196,9 +196,19 @@ const _sizes = <String, Size>{
   'tablet landscape 1280x800': Size(1280, 800),
 };
 
+/// The app theme with the family spelled out on every text style, because in
+/// tests a style without a family would not use the Roboto loaded above.
+ThemeData _testTheme() {
+  final base = AppTheme.lightTheme;
+  return base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Roboto'),
+  );
+}
+
 Widget _app(Widget home) => MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: _testTheme(),
       builder: stayNestAppBuilder,
       home: home,
     );
