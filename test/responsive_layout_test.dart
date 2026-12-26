@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:staynest/components/cards/hostel_card.dart';
 import 'package:staynest/core/utils/responsive.dart';
 import 'package:staynest/models/hostel_catalog.dart';
+import 'package:staynest/screens/authentication/role_selection_screen.dart';
 import 'package:staynest/screens/discovery/discovery_screen.dart';
 
 import 'support/harness.dart';
