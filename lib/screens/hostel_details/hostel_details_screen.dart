@@ -34,7 +34,8 @@ class HostelDetailsScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 300,
+            expandedHeight:
+                (MediaQuery.sizeOf(context).height * 0.38).clamp(230.0, 320.0),
             pinned: true,
             backgroundColor: AppColors.background,
             surfaceTintColor: Colors.transparent,

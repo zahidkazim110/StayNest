@@ -4,6 +4,7 @@ import '../../components/app_icon.dart';
 import '../../components/buttons/favorite_button.dart';
 import '../../components/cards/hostel_card.dart';
 import '../../core/theme/app_colors.dart';
+import '../../components/cards/hostel_card_skeleton.dart';
 import '../../components/motion/motion.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/theme/app_icons.dart';
@@ -500,8 +501,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           ),
           Expanded(
             child: _loading
-                ? const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
+                ? ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    children: const [
+                      HostelCardSkeleton(),
+                      SizedBox(height: 16),
+                      HostelCardSkeleton(),
+                    ],
                   )
                 : results.isEmpty
                     ? _emptyState()

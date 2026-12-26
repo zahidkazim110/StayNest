@@ -228,10 +228,20 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        'PKR ${_money(rent)} / month',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: 'PKR ${_money(rent)}'),
+                            const TextSpan(
+                              text: ' / month',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 14,
