@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../models/booking_record.dart';
+import '../../models/booking_storage.dart';
 import '../../models/owner_hostel.dart';
+import '../authentication/logout_dialog.dart';
 import 'owner_analytics_screen.dart';
 import 'owner_hostel_screens.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
@@ -13,6 +18,7 @@ class OwnerDashboardScreen extends StatefulWidget {
 
 class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   late Future<List<OwnerHostel>> _hostelsFuture;
+  late Future<int> _pendingFuture;
 
   @override
   void initState() {
@@ -22,6 +28,16 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   void _load() {
     _hostelsFuture = OwnerHostelStorage.getHostels();
+    _pendingFuture = _pendingRequests();
+  }
+
+  Future<int> _pendingRequests() async {
+    final hostels = await OwnerHostelStorage.getHostels();
+    final ids = hostels.map((hostel) => hostel.id).toSet();
+    final requests = await BookingStorage.getOwnerBookings(ids);
+    return requests
+        .where((item) => item.normalizedStatus == BookingStatus.pending)
+        .length;
   }
 
   Future<void> _open(Widget screen) async {
@@ -39,9 +55,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
           IconButton(
             tooltip: 'Owner profile',
             onPressed: () => _open(const OwnerProfileScreen()),
-            icon: const Icon(Icons.account_circle_outlined, color: AppColors.primary),
+            icon: const AppIcon(AppIcons.accountCircleOutlined, color: AppColors.primary),
           ),
-          const SizedBox(width: 7),
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: () => confirmAndLogout(context),
+            icon: const AppIcon(AppIcons.logoutRounded, color: AppColors.textSecondary),
+          ),
+          const SizedBox(width: 4),
         ],
       ),
       body: FutureBuilder<List<OwnerHostel>>(
@@ -82,7 +103,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     ])),
                     Container(padding: const EdgeInsets.all(15),
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), shape: BoxShape.circle),
-                      child: const Icon(Icons.apartment_rounded, size: 31, color: Colors.white)),
+                      child: const AppIcon(AppIcons.apartmentRounded, size: 31, color: Colors.white)),
                   ]),
                 ),
                 const SizedBox(height: 23),
@@ -95,37 +116,44 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
                     crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.55,
                     children: [
-                      _StatCard(title: 'My hostels', value: hostels.length.toString(), icon: Icons.apartment_rounded),
-                      _StatCard(title: 'Rooms listed', value: rooms.toString(), icon: Icons.meeting_room_rounded),
-                      _StatCard(title: 'Occupied beds', value: occupied.toString(), icon: Icons.people_alt_rounded),
-                      _StatCard(title: 'Available beds', value: available.toString(), icon: Icons.bed_outlined),
+                      _StatCard(title: 'My hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
+                      _StatCard(title: 'Rooms listed', value: rooms.toString(), icon: AppIcons.meetingRoomRounded),
+                      _StatCard(title: 'Occupied beds', value: occupied.toString(), icon: AppIcons.peopleAltRounded),
+                      _StatCard(title: 'Available beds', value: available.toString(), icon: AppIcons.bedOutlined),
                     ],
                   ),
                 const SizedBox(height: 24),
                 const _SectionTitle('Quick actions'),
                 const SizedBox(height: 11),
                 _ActionTile(
-                  icon: Icons.add_home_work_rounded, title: 'Add New Hostel',
+                  icon: AppIcons.addHomeWorkRounded, title: 'Add New Hostel',
                   subtitle: 'Create a listing with Google Maps location',
                   onTap: () => _open(const AddHostelScreen()), prominent: true),
                 _ActionTile(
-                  icon: Icons.apartment_rounded, title: 'My Hostels',
+                  icon: AppIcons.apartmentRounded, title: 'My Hostels',
                   subtitle: 'View, update and manage your listings',
                   onTap: () => _open(const OwnerHostelsScreen())),
                 _ActionTile(
-                  icon: Icons.meeting_room_rounded, title: 'Manage Rooms',
+                  icon: AppIcons.meetingRoomRounded, title: 'Manage Rooms',
                   subtitle: 'Set room types, rent and bed availability',
                   onTap: () => _open(const OwnerHostelsScreen())),
+                FutureBuilder<int>(
+                  future: _pendingFuture,
+                  builder: (context, pending) {
+                    final count = pending.data ?? 0;
+                    return _ActionTile(
+                      icon: AppIcons.eventAvailableRounded, title: 'Booking Requests',
+                      subtitle: count == 0
+                          ? 'Review incoming student requests'
+                          : '$count request${count == 1 ? '' : 's'} waiting for your decision',
+                      onTap: () => _open(const OwnerBookingsScreen()));
+                  }),
                 _ActionTile(
-                  icon: Icons.event_available_rounded, title: 'Booking Requests',
-                  subtitle: 'Review incoming student enquiries',
-                  onTap: () => _open(const OwnerBookingsScreen())),
-                _ActionTile(
-                  icon: Icons.analytics_outlined, title: 'Hostel Analytics',
+                  icon: AppIcons.analyticsOutlined, title: 'Hostel Analytics',
                   subtitle: 'View occupancy and performance insights',
                   onTap: () => _open(const OwnerAnalyticsScreen())),
                 _ActionTile(
-                  icon: Icons.person_outline_rounded, title: 'Owner Profile',
+                  icon: AppIcons.personOutlineRounded, title: 'Owner Profile',
                   subtitle: 'Update your contact information',
                   onTap: () => _open(const OwnerProfileScreen())),
                 const SizedBox(height: 14),
@@ -133,11 +161,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(15)),
                   child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 19),
+                    AppIcon(AppIcons.infoOutlineRounded, color: AppColors.primary, size: 19),
                     SizedBox(width: 9),
                     Expanded(child: Text(
-                      'Your listings and room details are saved on this device for now. Connect the StayNest backend to publish them to students and receive live bookings.',
-                      style: TextStyle(fontSize: 11, height: 1.45, color: AppColors.textSecondary))),
+                      'Your listings, room availability and booking requests are saved on this device. Students using this phone can see your hostels and send requests; sharing them with other phones needs the StayNest backend.',
+                      style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary))),
                   ]),
                 ),
               ],
@@ -168,10 +196,10 @@ class _StatCard extends StatelessWidget {
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17),
       border: Border.all(color: AppColors.border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: AppColors.primary, size: 22),
+      AppIcon(icon, color: AppColors.primary, size: 22),
       const SizedBox(height: 7),
       Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      Text(title, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      Text(title, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]),
   );
 }
@@ -192,10 +220,10 @@ class _ActionTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(15), border: Border.all(color: AppColors.border)),
     child: ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: AppColors.primary, size: 25),
+      leading: AppIcon(icon, color: AppColors.primary, size: 25),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondary),
+      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
+      trailing: const AppIcon(AppIcons.arrowForwardIosRounded, size: 14, color: AppColors.textSecondary),
     ),
   );
 }

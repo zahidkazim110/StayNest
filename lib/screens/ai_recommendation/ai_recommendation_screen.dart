@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
 import '../hostel_details/hostel_details_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class AIRecommendationScreen extends StatefulWidget {
   final List<Hostel> hostels;
@@ -118,7 +120,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 30),
+                AppIcon(AppIcons.autoAwesomeRounded, color: Colors.white, size: 30),
                 SizedBox(height: 12),
                 Text(
                   'Find Your Ideal Hostel',
@@ -140,7 +142,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
 
           _sectionTitle('Choose Your City'),
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(icon: const AppIcon(AppIcons.dropdown),
             initialValue: selectedCity,
             decoration: _inputDecoration('Select city'),
             items: const [
@@ -226,7 +228,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
             height: 52,
             child: ElevatedButton.icon(
               onPressed: generateRecommendations,
-              icon: const Icon(Icons.auto_awesome),
+              icon: const AppIcon(AppIcons.autoAwesome),
               label: const Text('Get Recommendations'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -254,7 +256,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
             const Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                'No sample hostels are currently available in this city.',
+                'No hostels are listed in this city yet.',
                 textAlign: TextAlign.center,
               ),
             )
@@ -344,8 +346,8 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.check_circle_outline,
+                  const AppIcon(
+                    AppIcons.checkCircleOutline,
                     size: 16,
                     color: AppColors.primary,
                   ),

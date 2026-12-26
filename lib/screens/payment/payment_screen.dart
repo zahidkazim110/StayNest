@@ -4,6 +4,9 @@ import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
 import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
+import '../booking/my_bookings_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class PaymentScreen extends StatefulWidget {
   final Hostel hostel;
@@ -32,22 +35,22 @@ class _PaymentScreenState extends State<PaymentScreen> {
     {
       'name': 'JazzCash',
       'subtitle': 'Pay using JazzCash mobile wallet',
-      'icon': Icons.account_balance_wallet_outlined,
+      'icon': AppIcons.accountBalanceWalletOutlined,
     },
     {
       'name': 'EasyPaisa',
       'subtitle': 'Pay using EasyPaisa mobile wallet',
-      'icon': Icons.phone_android,
+      'icon': AppIcons.phoneAndroid,
     },
     {
       'name': 'Bank Transfer',
       'subtitle': 'Transfer through your bank',
-      'icon': Icons.account_balance_outlined,
+      'icon': AppIcons.accountBalanceOutlined,
     },
     {
       'name': 'Cash',
       'subtitle': 'Pay directly at the hostel',
-      'icon': Icons.payments_outlined,
+      'icon': AppIcons.paymentsOutlined,
     },
   ];
 
@@ -73,13 +76,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
       hostelName: widget.hostel.name,
       area: widget.hostel.area,
       roomType: widget.roomType,
-      monthlyRent: widget.hostel.monthlyRent,
+      monthlyRent: widget.hostel.rentFor(widget.roomType),
       studentName: widget.studentName,
       phoneNumber: widget.phoneNumber,
       checkInDate: widget.checkInDate,
       paymentMethod: selectedMethod!,
-      status: 'Demo Payment',
+      status: BookingStatus.pending,
       createdAt: DateTime.now(),
+      ownerListingId: widget.hostel.ownerListingId,
+      hostelPhone: widget.hostel.contactPhone,
+      mapsUrl: widget.hostel.googleMapsUrl,
     );
 
     try {
@@ -87,29 +93,37 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
       if (!mounted) return;
 
-      showDialog<void>(
+      await showDialog<void>(
         context: context,
+        barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          icon: const Icon(
-            Icons.check_circle,
+          icon: const AppIcon(
+            AppIcons.checkCircle,
             color: AppColors.success,
             size: 55,
           ),
-          title: const Text('Booking Saved Successfully'),
+          title: const Text('Request sent'),
           content: Text(
-            'Your demo booking for ${widget.hostel.name} '
-            'has been saved on this device using $selectedMethod. '
-            'No real payment was processed.',
+            'Your booking request ${booking.reference} for '
+            '${widget.hostel.name} (${widget.roomType} room) was saved. '
+            '${widget.hostel.isOwnerListing ? 'The owner will confirm it. ' : 'The hostel will confirm it. '}'
+            'You can follow it, call the hostel or cancel it from My Bookings. '
+            'This is a demo payment: no money was taken.',
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('OK'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('View my bookings'),
             ),
           ],
         ),
+      );
+
+      if (!mounted) return;
+      final navigator = Navigator.of(context);
+      navigator.popUntil((route) => route.isFirst);
+      navigator.push(
+        MaterialPageRoute(builder: (_) => const MyBookingsScreen()),
       );
     } catch (error) {
       if (!mounted) return;
@@ -173,12 +187,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 const SizedBox(height: 12),
                 _summaryRow(
                   'Monthly Rent',
-                  'PKR ${formatPrice(widget.hostel.monthlyRent)}',
+                  'PKR ${formatPrice(widget.hostel.rentFor(widget.roomType))}',
                 ),
                 const Divider(height: 25),
                 _summaryRow(
                   'Total Amount',
-                  'PKR ${formatPrice(widget.hostel.monthlyRent)}',
+                  'PKR ${formatPrice(widget.hostel.rentFor(widget.roomType))}',
                   bold: true,
                 ),
               ],
@@ -219,7 +233,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    AppIcon(
                       method['icon'] as IconData,
                       color: AppColors.primary,
                       size: 28,
@@ -247,10 +261,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         ],
                       ),
                     ),
-                    Icon(
+                    AppIcon(
                       isSelected
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
+                          ? AppIcons.radioButtonChecked
+                          : AppIcons.radioButtonUnchecked,
                       color: isSelected
                           ? AppColors.primary
                           : AppColors.textMuted,
@@ -269,8 +283,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.info_outline,
+                AppIcon(
+                  AppIcons.infoOutline,
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 10),

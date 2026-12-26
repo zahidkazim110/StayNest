@@ -1,9 +1,19 @@
 ﻿import 'package:flutter/material.dart';
 import 'app.dart';
+import 'models/session_storage.dart';
+import 'models/user_role.dart';
 
 export 'app.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const StayNestApp());
+
+  UserRole? signedInRole;
+  try {
+    signedInRole = await SessionStorage.signedInRole();
+  } catch (_) {
+    signedInRole = null;
+  }
+
+  runApp(StayNestApp(signedInRole: signedInRole));
 }

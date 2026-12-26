@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../models/booking_record.dart';
+import '../../models/booking_storage.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class NotificationCenterScreen extends StatefulWidget {
   const NotificationCenterScreen({super.key});
@@ -22,7 +26,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       message:
           'Your student accommodation journey starts here. Explore hostels and save the places you like.',
       time: 'Getting started',
-      icon: Icons.waving_hand_rounded,
+      icon: AppIcons.wavingHandRounded,
       color: AppColors.primary,
     ),
     _StayNestNotification(
@@ -31,26 +35,28 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       message:
           'Set your preferred city, room type and budget to see hostel suggestions that match your needs.',
       time: 'Explore StayNest',
-      icon: Icons.auto_awesome_rounded,
+      icon: AppIcons.autoAwesomeRounded,
       color: AppColors.success,
     ),
     _StayNestNotification(
       id: 'profile',
       title: 'Complete your student profile',
       message:
-          'Add your contact and university information to keep your demo booking details organized.',
+          'Add your contact and university details so booking forms are filled in for you.',
       time: 'Profile tip',
-      icon: Icons.person_rounded,
+      icon: AppIcons.personRounded,
       color: AppColors.warning,
     ),
   ];
 
+  List<_StayNestNotification> _bookingItems = [];
+  bool _enabled = true;
   Set<String> _readIds = {};
   Set<String> _dismissedIds = {};
   bool _loading = true;
 
   List<_StayNestNotification> get _visibleNotifications =>
-      _notifications
+      [..._bookingItems, ..._notifications]
           .where((item) => !_dismissedIds.contains(item.id))
           .toList();
 
@@ -66,13 +72,85 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
 
   Future<void> _loadState() async {
     final preferences = await SharedPreferences.getInstance();
+    var bookingItems = <_StayNestNotification>[];
+    try {
+      bookingItems = _fromBookings(await BookingStorage.getBookings());
+    } catch (_) {
+      // Booking updates are skipped if the bookings cannot be read.
+    }
+    final enabled = preferences.getBool('staynest_setting_notifications') ?? true;
     if (!mounted) return;
     setState(() {
+      _enabled = enabled;
+      _bookingItems = bookingItems;
       _readIds = preferences.getStringList(_readKey)?.toSet() ?? {};
       _dismissedIds =
           preferences.getStringList(_dismissedKey)?.toSet() ?? {};
       _loading = false;
     });
+  }
+
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  String _dateLabel(DateTime date) =>
+      '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+  /// Turns the student's real bookings into notifications, newest first.
+  List<_StayNestNotification> _fromBookings(List<BookingRecord> bookings) {
+    final items = <_StayNestNotification>[];
+    for (final booking in bookings) {
+      final status = booking.normalizedStatus;
+      final changed = booking.statusUpdatedAt;
+      final where = '${booking.hostelName} (${booking.roomType} room)';
+      switch (status) {
+        case BookingStatus.confirmed:
+          items.add(_StayNestNotification(
+            id: 'booking_${booking.id}_confirmed',
+            title: 'Booking confirmed',
+            message:
+                '$where is confirmed for check-in on ${booking.checkInDate}. Reference ${booking.reference}.',
+            time: _dateLabel(changed ?? booking.createdAt),
+            icon: AppIcons.checkCircle,
+            color: AppColors.success,
+          ));
+          break;
+        case BookingStatus.declined:
+          items.add(_StayNestNotification(
+            id: 'booking_${booking.id}_declined',
+            title: 'Request declined',
+            message:
+                'The owner could not accept your request for $where. You can look for another room.',
+            time: _dateLabel(changed ?? booking.createdAt),
+            icon: AppIcons.eventAvailableRounded,
+            color: AppColors.error,
+          ));
+          break;
+        case BookingStatus.cancelled:
+          items.add(_StayNestNotification(
+            id: 'booking_${booking.id}_cancelled',
+            title: 'Booking cancelled',
+            message: 'You cancelled your request for $where.',
+            time: _dateLabel(changed ?? booking.createdAt),
+            icon: AppIcons.eventAvailableRounded,
+            color: AppColors.textSecondary,
+          ));
+          break;
+        default:
+          items.add(_StayNestNotification(
+            id: 'booking_${booking.id}_pending',
+            title: 'Request sent',
+            message:
+                'Your request for $where was sent. You will see the answer here and in My Bookings.',
+            time: _dateLabel(booking.createdAt),
+            icon: AppIcons.eventAvailableRounded,
+            color: AppColors.warning,
+          ));
+      }
+    }
+    return items;
   }
 
   Future<void> _markRead(String id) async {
@@ -118,7 +196,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: Icon(notification.icon, color: notification.color, size: 30),
+        icon: AppIcon(notification.icon, color: notification.color, size: 30),
         title: Text(notification.title),
         content: Text(notification.message),
         actions: [
@@ -143,7 +221,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          if (_unreadCount > 0)
+          if (_enabled && _unreadCount > 0)
             TextButton(
               onPressed: _markAllRead,
               child: const Text('Mark all read'),
@@ -154,7 +232,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
           ? const Center(
               child: CircularProgressIndicator(color: AppColors.primary),
             )
-          : items.isEmpty
+          : !_enabled
+              ? _turnedOffState()
+              : items.isEmpty
               ? _emptyState()
               : ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -167,8 +247,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.notifications_active_rounded,
+                          const AppIcon(
+                            AppIcons.notificationsActiveRounded,
                             color: AppColors.primary,
                             size: 25,
                           ),
@@ -205,7 +285,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       'YOUR UPDATES',
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
                       ),
@@ -216,17 +296,17 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                     Center(
                       child: TextButton.icon(
                         onPressed: _restoreAll,
-                        icon: const Icon(Icons.refresh_rounded, size: 17),
-                        label: const Text('Restore demo notifications'),
+                        icon: const AppIcon(AppIcons.refreshRounded, size: 17),
+                        label: const Text('Restore notifications'),
                       ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'These are local demo notifications. Live booking and server alerts are not connected.',
+                      'Booking updates come from your bookings on this phone. Alerts from other phones need the StayNest backend.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 11,
+                        fontSize: 12,
                         height: 1.5,
                       ),
                     ),
@@ -260,7 +340,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                   color: notification.color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(notification.icon, color: notification.color),
+                child: AppIcon(notification.icon, color: notification.color),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -305,7 +385,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       notification.time,
                       style: const TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -315,14 +395,67 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
               IconButton(
                 tooltip: 'Dismiss notification',
                 onPressed: () => _dismiss(notification.id),
-                icon: const Icon(
-                  Icons.close_rounded,
+                icon: const AppIcon(
+                  AppIcons.closeRounded,
                   color: AppColors.textMuted,
                   size: 18,
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _turnOn() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool('staynest_setting_notifications', true);
+    if (!mounted) return;
+    setState(() => _enabled = true);
+  }
+
+  Widget _turnedOffState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 76,
+              width: 76,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryLight,
+                shape: BoxShape.circle,
+              ),
+              child: const AppIcon(
+                AppIcons.notificationsOffOutlined,
+                color: AppColors.primary,
+                size: 34,
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Notifications are turned off',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'You will not see booking updates here until you turn them on.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary, height: 1.5),
+            ),
+            const SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: _turnOn,
+              child: const Text('Turn on notifications'),
+            ),
+          ],
         ),
       ),
     );
@@ -342,8 +475,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                 color: AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.notifications_off_outlined,
+              child: const AppIcon(
+                AppIcons.notificationsOffOutlined,
                 color: AppColors.primary,
                 size: 34,
               ),
@@ -359,14 +492,14 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
             ),
             const SizedBox(height: 7),
             const Text(
-              'You have dismissed all demo notifications.',
+              'You have dismissed all notifications.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: _restoreAll,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const AppIcon(AppIcons.refreshRounded),
               label: const Text('Restore notifications'),
             ),
           ],

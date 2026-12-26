@@ -1,8 +1,13 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/buttons/primary_button.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/app_messages.dart';
+import '../../core/utils/validators.dart';
 import '../../models/auth_storage.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -43,26 +48,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
 
       if (!success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No registered account found with this email.'),
-          ),
+        AppMessages.show(
+          context,
+          'No registered account found with this email.',
         );
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password updated successfully. Please login.'),
-        ),
+      AppMessages.show(
+        context,
+        'Password updated successfully. Please login.',
+        isError: false,
       );
 
       Navigator.pop(context);
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to reset password: $e')),
+      AppMessages.show(
+        context,
+        'Could not reset your password. Please try again.',
       );
     } finally {
       if (mounted) {
@@ -82,14 +87,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.lock_reset_rounded,
+                const AppIcon(
+                  AppIcons.lockResetRounded,
                   size: 64,
                   color: AppColors.primary,
                 ),
@@ -117,24 +123,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: 9),
                 TextFormField(
                   controller: _emailController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     hintText: 'Enter your registered email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                    prefixIcon: AppIcon(AppIcons.emailOutlined),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your email';
-                    }
-
-                    final regex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
-                    if (!regex.hasMatch(value.trim())) {
-                      return 'Enter a valid email address';
-                    }
-
-                    return null;
-                  },
+                  validator: Validators.email,
                 ),
                 const SizedBox(height: 20),
 
@@ -142,34 +137,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: 9),
                 TextFormField(
                   controller: _passwordController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(64)],
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     hintText: 'Enter new password',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    helperText:
+                        'At least 8 characters with a letter and a number',
+                    prefixIcon: const AppIcon(AppIcons.lockOutline),
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword
+                          ? 'Show password'
+                          : 'Hide password',
                       onPressed: () {
                         setState(() {
                           _obscurePassword = !_obscurePassword;
                         });
                       },
-                      icon: Icon(
+                      icon: AppIcon(
                         _obscurePassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                            ? AppIcons.visibilityOffOutlined
+                            : AppIcons.visibilityOutlined,
                       ),
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter a new password';
-                    }
-
-                    if (value.length < 6) {
-                      return 'Password must contain at least 6 characters';
-                    }
-
-                    return null;
-                  },
+                  validator: (value) => Validators.password(
+                    value,
+                    emptyMessage: 'Please enter a new password',
+                  ),
                 ),
                 const SizedBox(height: 20),
 
@@ -177,46 +171,44 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: 9),
                 TextFormField(
                   controller: _confirmController,
+                  inputFormatters: [LengthLimitingTextInputFormatter(64)],
                   obscureText: _obscureConfirm,
                   decoration: InputDecoration(
                     hintText: 'Confirm new password',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const AppIcon(AppIcons.lockOutline),
                     suffixIcon: IconButton(
+                      tooltip: _obscureConfirm
+                          ? 'Show password'
+                          : 'Hide password',
                       onPressed: () {
                         setState(() {
                           _obscureConfirm = !_obscureConfirm;
                         });
                       },
-                      icon: Icon(
+                      icon: AppIcon(
                         _obscureConfirm
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                            ? AppIcons.visibilityOffOutlined
+                            : AppIcons.visibilityOutlined,
                       ),
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
-                    }
-
-                    if (value != _passwordController.text) {
-                      return 'Passwords do not match';
-                    }
-
-                    return null;
-                  },
+                  validator: (value) => Validators.confirmPassword(
+                    value,
+                    _passwordController.text,
+                  ),
                 ),
                 const SizedBox(height: 30),
 
                 PrimaryButton(
                   text: _isSaving ? 'Updating...' : 'Reset Password',
-                  icon: Icons.lock_reset_rounded,
+                  icon: AppIcons.lockResetRounded,
                   onPressed: () {
                     if (!_isSaving) {
                       _resetPassword();
                     }
                   },
                   height: 56,
+                  semanticsId: 'btn_reset_password',
                 ),
               ],
             ),

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/text_intent.dart';
 import '../../models/hostel.dart';
 import '../hostel_details/hostel_details_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final List<Hostel> hostels;
@@ -15,7 +18,7 @@ class AIAssistantScreen extends StatefulWidget {
 class _AIAssistantScreenState extends State<AIAssistantScreen> {
   final controller = TextEditingController();
   final messages = <_ChatMessage>[
-    const _ChatMessage(false, 'Hello! I can help you explore the sample hostels. Tell me your city, budget, room type or required facilities.'),
+    const _ChatMessage(false, 'Hello! Tell me your city, budget, room type or facilities. For example: "single room with Wi-Fi under 20000 in Rawalpindi".'),
   ];
 
   @override
@@ -32,24 +35,50 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     final budgetMatch = RegExp(r'(\d{4,6})').firstMatch(lower);
     final budget = budgetMatch == null ? null : int.tryParse(budgetMatch.group(1)!);
     final city = lower.contains('rawalpindi') ? 'Rawalpindi' : lower.contains('islamabad') ? 'Islamabad' : null;
-    final roomMatches = ['single', 'double', 'shared'].where((item) => lower.contains(item)).toList();
+    final roomMatches = ['single', 'double', 'triple', 'shared', 'family']
+        .where((item) => lower.contains(item))
+        .toList();
     final room = roomMatches.isEmpty ? null : roomMatches.first;
+
+    final wanted = <String>{
+      if (lower.contains('wifi') || lower.contains('wi-fi')) 'Wi-Fi',
+      if (RegExp(r'\b(ac|a/c)\b').hasMatch(lower) || lower.contains('air con')) 'Air Conditioning',
+      if (lower.contains('laundry')) 'Laundry',
+      if (lower.contains('mess') || lower.contains('food') || lower.contains('meal')) 'Mess',
+    };
+    final bestFirst = lower.contains('best') || lower.contains('top') || lower.contains('rated');
+    final nearest = lower.contains('near') || lower.contains('closest');
+
     final matches = widget.hostels.where((hostel) {
       final cityOk = city == null || hostel.area.toLowerCase().contains(city.toLowerCase());
       final budgetOk = budget == null || hostel.monthlyRent <= budget;
       final roomOk = room == null || hostel.roomTypes.any((item) => item.toLowerCase() == room);
-      return cityOk && budgetOk && roomOk;
-    }).toList()..sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
+      final facilitiesOk = wanted.every(hostel.facilities.contains);
+      return cityOk && budgetOk && roomOk && facilitiesOk;
+    }).toList()
+      ..sort((a, b) {
+        if (bestFirst) return b.rating.compareTo(a.rating);
+        if (nearest && a.distanceKm > 0 && b.distanceKm > 0) {
+          return a.distanceKm.compareTo(b.distanceKm);
+        }
+        return a.monthlyRent.compareTo(b.monthlyRent);
+      });
 
     String answer;
-    if (lower.contains('hello') || lower.contains('hi')) {
-      answer = 'Hi! Share your budget, preferred city and room type so I can filter the available sample listings.';
+    if (TextIntent.isGreeting(lower)) {
+      answer = 'Hi! Share your budget, preferred city, room type or facilities and I will find matching hostels.';
     } else if (lower.contains('compare')) {
       answer = 'Open Compare Hostels from the Home screen to compare rent, location, distance, room types and facilities side by side.';
     } else if (matches.isEmpty) {
-      answer = 'I could not find a sample hostel matching all those details. Try increasing your budget or changing the city or room type.';
+      answer = 'No hostel matches all of that. Try a higher budget, another city or fewer facilities.';
     } else {
-      answer = 'I found ${matches.length} matching sample option(s). The lowest listed rent is PKR ${matches.first.monthlyRent} at ${matches.first.name}. These are local demo listings, not live availability.';
+      final first = matches.first;
+      final lead = bestFirst
+          ? 'The highest rated is ${first.name} (${first.rating.toStringAsFixed(1)})'
+          : nearest && first.distanceKm > 0
+              ? 'The closest is ${first.name}, ${first.distanceKm.toStringAsFixed(1)} km away'
+              : 'The lowest rent is PKR ${first.monthlyRent} at ${first.name}';
+      answer = 'I found ${matches.length} hostel(s). $lead. Tap a card below to see rooms, reviews and contact details.';
     }
 
     setState(() {
@@ -70,9 +99,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(14)),
             child: const Row(children: [
-              Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
+              AppIcon(AppIcons.autoAwesomeRounded, color: AppColors.primary),
               SizedBox(width: 10),
-              Expanded(child: Text('Demo assistant • Uses local sample hostel data, not a live AI service.', style: TextStyle(color: AppColors.textSecondary, fontSize: 11))),
+              Expanded(child: Text('Search assistant • Answers come from the hostel listings inside StayNest.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))),
             ]),
           ),
           Expanded(
@@ -90,6 +119,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                 ActionChip(label: const Text('Under PKR 18000'), onPressed: () => _send('Find hostels under 18000')),
                 ActionChip(label: const Text('In Islamabad'), onPressed: () => _send('Find hostels in Islamabad')),
                 ActionChip(label: const Text('Shared room'), onPressed: () => _send('Find a shared room')),
+                ActionChip(label: const Text('Best rated'), onPressed: () => _send('Show the best rated hostels')),
+                ActionChip(label: const Text('Rawalpindi with Wi-Fi'), onPressed: () => _send('Hostels in Rawalpindi with Wi-Fi')),
               ],
             ),
           ),
@@ -105,7 +136,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                   decoration: InputDecoration(hintText: 'Ask about hostels...', filled: true, fillColor: AppColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: const BorderSide(color: AppColors.border))),
                 )),
                 const SizedBox(width: 8),
-                IconButton.filled(onPressed: _send, icon: const Icon(Icons.send_rounded), style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white)),
+                IconButton.filled(onPressed: _send, icon: const AppIcon(AppIcons.sendRounded), style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white)),
               ]),
             ),
           ),
@@ -134,8 +165,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: Text(hostel.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              subtitle: Text('PKR ${hostel.monthlyRent} • ${hostel.area}', style: const TextStyle(fontSize: 11)),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+              subtitle: Text('PKR ${hostel.monthlyRent} • ${hostel.area}', style: const TextStyle(fontSize: 12)),
+              trailing: const AppIcon(AppIcons.arrowForwardIos, size: 14),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HostelDetailsScreen(hostel: hostel))),
             )),
           ],

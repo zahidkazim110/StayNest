@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/buttons/primary_button.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/app_messages.dart';
+import '../../core/utils/validators.dart';
 import '../../models/auth_storage.dart';
+import '../../models/login_attempts.dart';
+import '../../models/session_storage.dart';
 import '../../models/user_role.dart';
 import '../home/home_screen.dart';
 import '../owner/owner_dashboard_screen.dart';
 import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class LoginScreen extends StatefulWidget {
   final UserRole selectedRole;
@@ -24,6 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -33,10 +41,25 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-    debugPrint('[StayNest] Login submitted for role: ${widget.selectedRole.name}');
+    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
+    FocusScope.of(context).unfocus();
+    setState(() => _isLoading = true);
+
     try {
+      final lockedSeconds = await LoginAttempts.secondsLocked();
+
+      if (!mounted) return;
+
+      if (lockedSeconds > 0) {
+        AppMessages.show(
+          context,
+          'Too many failed attempts. Please try again in $lockedSeconds seconds.',
+        );
+        return;
+      }
+
       final isValid = await AuthStorage.verifyCredentials(
         _emailController.text.trim(),
         _passwordController.text,
@@ -45,34 +68,58 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (!isValid) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Incorrect email or password. Please try again.'),
-          ),
-        );
-        return;
-      }
+        await LoginAttempts.recordFailure();
 
-      if (widget.selectedRole == UserRole.hostelOwner) {
-        debugPrint('[StayNest] Routing to OwnerDashboardScreen');
-        Navigator.pushReplacement(
+        final lockedNow = await LoginAttempts.secondsLocked();
+
+        if (!mounted) return;
+
+        AppMessages.show(
           context,
-          MaterialPageRoute(builder: (_) => const OwnerDashboardScreen()),
+          lockedNow > 0
+              ? 'Too many failed attempts. Please try again in $lockedNow seconds.'
+              : 'Incorrect email or password. Please try again.',
         );
         return;
       }
 
-      debugPrint('[StayNest] Routing to HomeScreen');
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
-    } catch (e) {
+      final registeredRole = await AuthStorage.registeredRole();
+
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login failed: $e')),
+      if (registeredRole != null && registeredRole != widget.selectedRole) {
+        AppMessages.show(
+          context,
+          'This account is registered as a ${registeredRole.label}. '
+          'Please go back and choose that role to sign in.',
+        );
+        return;
+      }
+
+      await LoginAttempts.reset();
+
+      await SessionStorage.saveSession(widget.selectedRole);
+
+      if (!mounted) return;
+
+      final Widget destination = widget.selectedRole == UserRole.hostelOwner
+          ? const OwnerDashboardScreen()
+          : const HomeScreen();
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => destination),
+        (route) => false,
       );
+    } catch (_) {
+      if (!mounted) return;
+
+      AppMessages.show(
+        context,
+        'Something went wrong while signing in. Please try again.',
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -97,6 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
           child: Form(
@@ -104,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconButton(
+                Semantics(identifier: 'btn_back', child: IconButton(
                   onPressed: () => Navigator.maybePop(context),
                   tooltip: 'Go back',
                   style: IconButton.styleFrom(
@@ -113,8 +161,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     side: const BorderSide(color: AppColors.border),
                     fixedSize: const Size(44, 44),
                   ),
-                  icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                ),
+                  icon: const AppIcon(AppIcons.arrowBackRounded, size: 20),
+                )),
                 const SizedBox(height: 24),
                 Center(
                   child: Container(
@@ -135,8 +183,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.home_work_rounded,
+                    child: const AppIcon(
+                      AppIcons.homeWorkRounded,
                       color: Colors.white,
                       size: 34,
                     ),
@@ -185,8 +233,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.waving_hand_rounded,
+                            AppIcon(
+                              AppIcons.wavingHandRounded,
                               color: AppColors.primary,
                               size: 14,
                             ),
@@ -195,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               'WELCOME BACK',
                               style: TextStyle(
                                 color: AppColors.primary,
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.8,
                               ),
@@ -229,40 +277,33 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 25),
                       _fieldLabel('Email address'),
-                      TextFormField(
+                      Semantics(identifier: 'email_input', child: TextFormField(
                         controller: _emailController,
+                        scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
+                        enabled: !_isLoading,
+                        inputFormatters: [LengthLimitingTextInputFormatter(100)],
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           hintText: 'name@example.com',
-                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                          prefixIcon: AppIcon(AppIcons.mailOutlineRounded),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your email address';
-                          }
-
-                          final emailRegex =
-                              RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
-                          if (!emailRegex.hasMatch(value.trim())) {
-                            return 'Please enter a valid email address';
-                          }
-
-                          return null;
-                        },
-                      ),
+                        validator: Validators.email,
+                      )),
                       const SizedBox(height: 19),
                       _fieldLabel('Password'),
-                      TextFormField(
+                      Semantics(identifier: 'password_input', child: TextFormField(
                         controller: _passwordController,
+                        scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 170),
+                        enabled: !_isLoading,
+                        inputFormatters: [LengthLimitingTextInputFormatter(64)],
                         obscureText: _obscurePassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _handleLogin(),
                         decoration: InputDecoration(
                           hintText: 'Enter your password',
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          suffixIcon: IconButton(
+                          prefixIcon: const AppIcon(AppIcons.lockOutlineRounded),
+                          suffixIcon: Semantics(identifier: 'btn_toggle_password', child: IconButton(
                             tooltip: _obscurePassword
                                 ? 'Show password'
                                 : 'Hide password',
@@ -271,16 +312,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 _obscurePassword = !_obscurePassword;
                               });
                             },
-                            icon: Icon(
+                            icon: AppIcon(
                               _obscurePassword
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
+                                  ? AppIcons.visibilityOffOutlined
+                                  : AppIcons.visibilityOutlined,
                             ),
-                          ),
+                          )),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
+                            return 'Password is required';
                           }
 
                           if (value.length < 6) {
@@ -289,11 +330,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
                           return null;
                         },
-                      ),
+                      )),
                       const SizedBox(height: 5),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: TextButton(
+                        child: Semantics(identifier: 'link_forgot', child: TextButton(
                           onPressed: () {
                             Navigator.push(
                               context,
@@ -306,17 +347,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             'Forgot password?',
                             style: TextStyle(
                               color: AppColors.primary,
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ),
+                        )),
                       ),
                       const SizedBox(height: 12),
                       PrimaryButton(
                         text: 'Sign In',
-                        icon: Icons.arrow_forward_rounded,
+                        icon: AppIcons.arrowForwardRounded,
                         onPressed: _handleLogin,
+                        isLoading: _isLoading,
+                        semanticsId: 'btn_signin',
                         height: 56,
                       ),
                       const SizedBox(height: 20),
@@ -329,7 +372,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               'NEW TO STAYNEST?',
                               style: TextStyle(
                                 color: AppColors.textMuted,
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1,
                               ),
@@ -346,10 +389,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             "Don't have an account?",
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 12,
+                              fontSize: 13,
                             ),
                           ),
-                          TextButton(
+                          Semantics(identifier: 'link_create_account', child: TextButton(
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -362,11 +405,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               'Create account',
                               style: TextStyle(
                                 color: AppColors.primary,
-                                fontSize: 12,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          ),
+                          )),
                         ],
                       ),
                     ],
@@ -377,8 +420,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.shield_outlined,
+                      AppIcon(
+                        AppIcons.shieldOutlined,
                         color: AppColors.success,
                         size: 15,
                       ),
@@ -387,7 +430,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Your account details stay on this device',
                         style: TextStyle(
                           color: AppColors.textMuted,
-                          fontSize: 10,
+                          fontSize: 12,
                         ),
                       ),
                     ],
