@@ -404,13 +404,15 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-            child: Row(
+            child: Wrap(
+              runSpacing: 4,
               children: [
                 for (final city in _cities)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       label: Text(city),
+                      showCheckmark: false,
                       selected: _city == city,
                       onSelected: (_) => setState(() => _city = city),
                     ),
@@ -420,9 +422,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 12, 0),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
                   child: Text(
                     _loading
                         ? 'Loading hostels...'
@@ -434,6 +439,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     ),
                   ),
                 ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                 PopupMenuButton<String>(
                   tooltip: 'Sort hostels',
                   initialValue: _sortBy,
@@ -478,6 +486,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                         ? 'Filters'
                         : 'Filters ($_activeFilterCount)',
                   ),
+                ),
+                  ],
                 ),
               ],
             ),

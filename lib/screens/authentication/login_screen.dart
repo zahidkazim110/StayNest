@@ -382,8 +382,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             "Don't have an account?",
@@ -426,11 +427,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         size: 15,
                       ),
                       SizedBox(width: 6),
-                      Text(
-                        'Your account details stay on this device',
-                        style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 12,
+                      Flexible(
+                        child: Text(
+                          'Your account details stay on this device',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],

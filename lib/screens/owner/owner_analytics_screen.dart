@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../models/owner_hostel.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
@@ -59,10 +60,13 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                 const Text('Calculated from the hostel and room information saved on this device.',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 18),
-                GridView.count(
-                  crossAxisCount: 2, shrinkWrap: true,
+                GridView(
+                  shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.45,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: context.cardColumns * 2,
+                    crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 128,
+                  ),
                   children: [
                     _MetricCard(title: 'Hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
                     _MetricCard(title: 'Rooms', value: roomCount.toString(), icon: AppIcons.meetingRoomRounded),
@@ -196,8 +200,10 @@ class _MetricCard extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       AppIcon(icon, color: AppColors.primary, size: 21),
       const SizedBox(height: 9),
-      Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      Text(title, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]),
   );
 }
