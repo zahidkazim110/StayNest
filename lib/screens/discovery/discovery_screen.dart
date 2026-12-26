@@ -439,8 +439,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     ),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                 PopupMenuButton<String>(
                   tooltip: 'Sort hostels',

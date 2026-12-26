@@ -244,6 +244,29 @@ Future<void> _loadRoboto() async {
   await loader.load();
 }
 
+
+/// Collects every framework error raised while [body] runs and fails with
+/// their full text (including the "relevant error-causing widget" line), so
+/// a CI log names the exact file and line that overflowed.
+Future<void> _expectNoLayoutErrors(
+  WidgetTester tester,
+  Future<void> Function() body,
+) async {
+  final original = FlutterError.onError;
+  final errors = <String>[];
+  FlutterError.onError = (details) {
+    final text = details.toString();
+    errors.add(text.length > 1400 ? text.substring(0, 1400) : text);
+  };
+  try {
+    await body();
+  } finally {
+    FlutterError.onError = original;
+  }
+  tester.takeException(); // already captured above
+  expect(errors, isEmpty, reason: errors.take(3).join('\n-----\n'));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -268,9 +291,10 @@ void main() {
       for (final size in _sizes.entries) {
         testWidgets('${screen.key} @ ${size.key}', (tester) async {
           _setScreen(tester, size.value);
-          await tester.pumpWidget(_app(screen.value()));
-          await _settle(tester);
-          expect(tester.takeException(), isNull);
+          await _expectNoLayoutErrors(tester, () async {
+            await tester.pumpWidget(_app(screen.value()));
+            await _settle(tester);
+          });
           await tester.pumpWidget(const SizedBox.shrink());
         });
       }
@@ -286,9 +310,10 @@ void main() {
         testWidgets('${screen.key} @ ${size.width.toInt()}x${size.height.toInt()} text x2',
             (tester) async {
           _setScreen(tester, size, textScale: 2);
-          await tester.pumpWidget(_app(screen.value()));
-          await _settle(tester);
-          expect(tester.takeException(), isNull);
+          await _expectNoLayoutErrors(tester, () async {
+            await tester.pumpWidget(_app(screen.value()));
+            await _settle(tester);
+          });
           await tester.pumpWidget(const SizedBox.shrink());
         });
       }

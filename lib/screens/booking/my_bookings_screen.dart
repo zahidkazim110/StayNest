@@ -178,7 +178,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
-                Row(
+                Wrap(
+                  runSpacing: 4,
                   children: [
                     for (final label in const ['All', 'Active', 'Past'])
                       Padding(

@@ -228,25 +228,31 @@ class HostelCard extends StatelessWidget {
 
   Widget _metaRow() {
     final beds = availableBeds;
-    return Row(
+    return Wrap(
+      spacing: 12,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (distanceKm > 0) ...[
-          const AppIcon(
-            AppIcons.nearMeOutlined,
-            size: 15,
-            color: AppColors.textSecondary,
+        if (distanceKm > 0)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppIcon(
+                AppIcons.nearMeOutlined,
+                size: 15,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${distanceKm.toStringAsFixed(1)} km from campus',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 4),
-          Text(
-            '${distanceKm.toStringAsFixed(1)} km from campus',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-        if (distanceKm > 0 && beds != null) const SizedBox(width: 12),
         if (beds != null)
           Text(
             beds == 0 ? 'Full' : '$beds beds free',
