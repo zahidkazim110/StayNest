@@ -65,14 +65,14 @@ jobs:
       # Renders every screen to a PNG so the design can be reviewed by eye.
       # Skipped on main and tags, where the release build runs.
       - name: Render screenshots
-        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
         continue-on-error: true
         env:
           SCREENSHOTS: "1"
         run: flutter test test/screenshots/screenshots_test.dart
 
       - name: Publish screenshots
-        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')
+        if: ${{ !cancelled() && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
         continue-on-error: true
         run: |
           cd build/screenshots

@@ -93,9 +93,17 @@ Before public distribution, replace the template Android application ID `com.exa
 
 This build remains a local-first demonstration. Listings, profiles, favourites and bookings are stored on the device. Payment choices are demonstrative only; the app does not collect or transfer real money. A production service still requires backend APIs, authentication, cloud synchronization, verified listing ownership, live booking workflows and payment-provider integration.
 
+## What is new in 1.5.0 (FYP-1 frontend build)
+
+- The 60-hostel dataset is gone. The app ships four demo hostels (`lib/models/dummy_hostels.dart`) with no phone numbers and no map links, so there is nothing to look up and nothing that can call out. Owners can still add their own listings.
+- Each demo hostel has an illustrated cover and room pictures in `assets/images/hostels/`. They are drawings, not photographs; replace the files with real photos of the same name to change them.
+- New look: Plus Jakarta Sans throughout, larger rounded hostel cards with picture, rating, distance and bed availability, and a parallax gallery on the hostel page.
+- Motion: first-run Welcome and Tutorial scenes, cards that rise as a list opens, springy favourite hearts, press feedback on cards, a self-drawing tick on a sent booking. All motion is switched off when the phone's "remove animations" setting is on (`lib/components/motion/motion.dart`).
+- No new features were added and no backend is involved.
+
 ## What is new in 1.3.0
 
-- 60 bundled hostels (Islamabad and Rawalpindi) with rooms, phone numbers, Google Maps links and student reviews, in `assets/data/`.
+- Hostel listings, rooms and reviews. (Version 1.5.0 replaced the bundled dataset with four demo hostels, see below.)
 - Discovery rewritten: search, city, sort, budget, room type, facilities and free-bed filters; favourites on every card.
 - Booking lifecycle: Pending, Confirmed, Declined, Cancelled. Owners approve or decline requests; approving takes a bed out of the listing and cancelling returns it.
 - My Bookings: call the hostel, open directions, cancel a booking.
