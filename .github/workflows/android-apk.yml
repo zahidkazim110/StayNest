@@ -50,8 +50,11 @@ jobs:
         run: dart run flutter_launcher_icons
         continue-on-error: true
 
+      # Flutter 3.47+ marks `package:flutter/material.dart` as deprecated in
+      # favour of `material_ui`, which reports an info-level hint in every file.
+      # Errors and warnings still fail the build; infos are shown but not fatal.
       - name: Analyze Flutter project
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Configure Android signing
         shell: bash
