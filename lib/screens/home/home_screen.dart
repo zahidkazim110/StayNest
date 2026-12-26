@@ -206,13 +206,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       imagePath: hostel.imagePaths.isEmpty
                           ? null
                           : hostel.imagePaths.first,
+                      assetPath: hostel.coverAsset,
+                      heroTag: 'home-${hostel.id ?? hostel.name}',
                       distanceKm: hostel.distanceKm,
                       availableBeds: hostel.availableBeds,
                       onTap: () async {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => HostelDetailsScreen(hostel: hostel),
+                            builder: (_) => HostelDetailsScreen(
+                              hostel: hostel,
+                              heroTag: 'home-${hostel.id ?? hostel.name}',
+                            ),
                           ),
                         );
                         if (mounted) _loadHostels();

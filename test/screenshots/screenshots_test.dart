@@ -54,7 +54,10 @@ void main() {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 200)),
           );
-          await tester.pump(const Duration(milliseconds: 100));
+          // Intro animations (welcome, tutorial) run for up to ~3 seconds.
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 800));
+          }
 
           final boundary =
               tester.renderObject<RenderRepaintBoundary>(find.byKey(key));

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staynest/models/booking_record.dart';
+import 'package:staynest/models/dummy_hostels.dart';
 import 'package:staynest/models/hostel.dart';
 
 BookingRecord _sample({String id = '1766780000123', String status = 'Pending'}) {
@@ -106,37 +107,34 @@ void main() {
     });
   });
 
-  group('Bundled sample data', () {
-    final hostels = jsonDecode(
-      File('assets/data/sample_hostels.json').readAsStringSync(),
-    ) as List<dynamic>;
-    final reviews = jsonDecode(
-      File('assets/data/sample_reviews.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
-
-    test('has unique ids and a phone, address and rooms for every hostel', () {
-      final ids = hostels.map((e) => (e as Map)['id']).toSet();
-      expect(ids.length, hostels.length);
-      for (final item in hostels) {
-        final map = item as Map<String, dynamic>;
-        expect((map['name'] as String).trim(), isNotEmpty);
-        expect((map['contactPhone'] as String).trim(), isNotEmpty);
-        expect((map['rooms'] as List).isNotEmpty, isTrue);
+  group('Demo hostels', () {
+    test('there are four, with unique ids and no phone numbers', () {
+      expect(DummyHostels.all.length, 4);
+      final ids = DummyHostels.all.map((h) => h.id).toSet();
+      expect(ids.length, 4);
+      for (final hostel in DummyHostels.all) {
+        expect(hostel.name.trim(), isNotEmpty);
+        expect((hostel.contactPhone ?? '').trim(), isEmpty);
+        expect(hostel.roomPrices, isNotNull);
+        expect(hostel.coverAsset, isNotNull);
       }
     });
 
-    test('covers both Islamabad and Rawalpindi', () {
-      final cities = hostels.map((e) => (e as Map)['city']).toSet();
-      expect(cities, containsAll(['Islamabad', 'Rawalpindi']));
+    test('cover pictures exist and cover both cities', () {
+      for (final hostel in DummyHostels.all) {
+        expect(File(hostel.coverAsset!).existsSync(), isTrue);
+      }
+      final areas = DummyHostels.all.map((h) => h.area).join(' | ');
+      expect(areas, contains('Islamabad'));
+      expect(areas, contains('Rawalpindi'));
     });
 
-    test('every review belongs to a known hostel and has a 1-5 rating', () {
-      final ids = hostels.map((e) => (e as Map)['id']).toSet();
-      for (final entry in reviews.entries) {
+    test('every review belongs to a demo hostel and has a 1-5 rating', () {
+      final ids = DummyHostels.all.map((h) => h.id).toSet();
+      for (final entry in DummyHostels.reviews.entries) {
         expect(ids.contains(entry.key), isTrue);
-        for (final review in entry.value as List<dynamic>) {
-          final rating = (review as Map)['rating'] as num;
-          expect(rating >= 1 && rating <= 5, isTrue);
+        for (final review in entry.value) {
+          expect(review.rating >= 1 && review.rating <= 5, isTrue);
         }
       }
     });

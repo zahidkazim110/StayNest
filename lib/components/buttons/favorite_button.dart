@@ -4,6 +4,7 @@ import '../../models/hostel.dart';
 import '../../models/hostel_activity_storage.dart';
 import '../../core/theme/app_icons.dart';
 import '../app_icon.dart';
+import '../motion/motion.dart';
 
 class FavoriteButton extends StatefulWidget {
   final Hostel hostel;
@@ -74,16 +75,27 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: Colors.white.withValues(alpha: 0.94),
       shape: const CircleBorder(),
-      elevation: 3,
-      child: IconButton(
-        onPressed: _toggle,
-        tooltip: _isFavorite ? 'Remove Favorite' : 'Add Favorite',
-        icon: AppIcon(
-          _isFavorite ? AppIcons.favorite : AppIcons.favoriteBorder,
-          color: _isFavorite ? Colors.red : Colors.black54,
-          size: widget.size,
+      child: InkResponse(
+        onTap: _toggle,
+        customBorder: const CircleBorder(),
+        child: Tooltip(
+          message: _isFavorite ? 'Remove Favorite' : 'Add Favorite',
+          child: SizedBox(
+            height: 40,
+            width: 40,
+            child: Center(
+              child: HeartPop(
+                active: _isFavorite,
+                builder: (active) => AppIcon(
+                  active ? AppIcons.favorite : AppIcons.favoriteBorder,
+                  color: active ? const Color(0xFFE5484D) : Colors.black54,
+                  size: widget.size,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
