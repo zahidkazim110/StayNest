@@ -422,28 +422,28 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
                                 'Explore hostels',
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: AppColors.primaryDark,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                            ),
-                            SizedBox(width: 6),
-                            AppIcon(
-                              AppIcons.arrowForwardRounded,
-                              size: 15,
-                              color: AppColors.primaryDark,
-                            ),
-                          ],
+                              SizedBox(width: 6),
+                              AppIcon(
+                                AppIcons.arrowForwardRounded,
+                                size: 15,
+                                color: AppColors.primaryDark,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
