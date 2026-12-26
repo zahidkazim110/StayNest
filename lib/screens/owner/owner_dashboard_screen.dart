@@ -1,4 +1,7 @@
+import '../../components/motion/motion.dart';
 import 'package:flutter/material.dart';
+
+import '../../components/layout/stat_grid.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -113,12 +116,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const Padding(padding: EdgeInsets.all(25), child: Center(child: CircularProgressIndicator()))
                 else
-                  GridView(
-                    shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: context.cardColumns * 2,
-                      crossAxisSpacing: 11, mainAxisSpacing: 11, mainAxisExtent: 132,
-                    ),
+                  StatGrid(
+                    columns: context.cardColumns * 2, gap: 11,
                     children: [
                       _StatCard(title: 'My hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
                       _StatCard(title: 'Rooms listed', value: rooms.toString(), icon: AppIcons.meetingRoomRounded),
@@ -195,19 +194,35 @@ class _StatCard extends StatelessWidget {
   const _StatCard({required this.title, required this.value, required this.icon});
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: AppColors.border)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-      AppIcon(icon, color: AppColors.primary, size: 22),
-      const SizedBox(height: 7),
-      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    const valueStyle = TextStyle(
+      fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.6,
+      color: AppColors.textPrimary);
+    final number = int.tryParse(value);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(color: Color(0x12087F75), blurRadius: 18, offset: Offset(0, 8)),
+        ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+        Container(
+          height: 36, width: 36,
+          decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+          child: AppIcon(icon, color: AppColors.primary, size: 20)),
+        const SizedBox(height: 10),
+        if (number == null)
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle)
+        else
+          CountUp(value: number, style: valueStyle),
+        Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      ]),
+    );
+  }
 }
 
 class _ActionTile extends StatelessWidget {

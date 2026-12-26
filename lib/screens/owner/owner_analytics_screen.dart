@@ -1,4 +1,7 @@
+import '../../components/motion/motion.dart';
 import 'package:flutter/material.dart';
+
+import '../../components/layout/stat_grid.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -60,14 +63,9 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                 const Text('Calculated from the hostel and room information saved on this device.',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 18),
-                GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: context.cardColumns * 2,
-                    crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 128,
-                  ),
-                  children: [
+                StatGrid(
+                    columns: context.cardColumns * 2, gap: 10,
+                    children: [
                     _MetricCard(title: 'Hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
                     _MetricCard(title: 'Rooms', value: roomCount.toString(), icon: AppIcons.meetingRoomRounded),
                     _MetricCard(title: 'Occupied beds', value: occupiedBeds.toString(), icon: AppIcons.peopleAltRounded),
@@ -193,19 +191,35 @@ class _MetricCard extends StatelessWidget {
   const _MetricCard({required this.title, required this.value, required this.icon});
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15),
-      border: Border.all(color: AppColors.border)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-      AppIcon(icon, color: AppColors.primary, size: 21),
-      const SizedBox(height: 9),
-      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    const valueStyle = TextStyle(
+      fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.6,
+      color: AppColors.textPrimary);
+    final number = int.tryParse(value);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(color: Color(0x12087F75), blurRadius: 18, offset: Offset(0, 8)),
+        ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+        Container(
+          height: 36, width: 36,
+          decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+          child: AppIcon(icon, color: AppColors.primary, size: 20)),
+        const SizedBox(height: 10),
+        if (number == null)
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle)
+        else
+          CountUp(value: number, style: valueStyle),
+        Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      ]),
+    );
+  }
 }
 
 class _Insight extends StatelessWidget {

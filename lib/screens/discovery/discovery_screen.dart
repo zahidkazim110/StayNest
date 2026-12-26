@@ -4,6 +4,8 @@ import '../../components/app_icon.dart';
 import '../../components/buttons/favorite_button.dart';
 import '../../components/cards/hostel_card.dart';
 import '../../core/theme/app_colors.dart';
+import '../../components/cards/hostel_card_skeleton.dart';
+import '../../components/motion/motion.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
@@ -179,7 +181,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     if (!mounted) return;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => HostelDetailsScreen(hostel: hostel)),
+      MaterialPageRoute(
+        builder: (_) => HostelDetailsScreen(
+          hostel: hostel,
+          heroTag: 'disc-${hostel.id ?? hostel.name}',
+        ),
+      ),
     );
     // A booking made from the details screen changes the free beds.
     if (mounted) _load();
@@ -494,8 +501,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
           ),
           Expanded(
             child: _loading
-                ? const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
+                ? ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    children: const [
+                      HostelCardSkeleton(),
+                      SizedBox(height: 16),
+                      HostelCardSkeleton(),
+                    ],
                   )
                 : results.isEmpty
                     ? _emptyState()
@@ -510,30 +523,26 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                             gap: 16,
                             itemBuilder: (context, index) {
                             final hostel = results[index];
-                            return Stack(
-                              fit: StackFit.passthrough,
-                              children: [
-                                HostelCard(
-                                  name: hostel.name,
-                                  location: hostel.area,
-                                  price:
-                                      'PKR ${_formatPrice(hostel.monthlyRent)} / mo',
-                                  rating: hostel.rating,
-                                  imageUrl: '',
-                                  imagePath: hostel.imagePaths.isEmpty
-                                      ? null
-                                      : hostel.imagePaths.first,
-                                  distanceKm: hostel.distanceKm,
-                                  availableBeds: hostel.availableBeds,
-                                  facilities: _cardFacilities(hostel),
-                                  onTap: () => _openHostel(hostel),
-                                ),
-                                Positioned(
-                                  top: 10,
-                                  right: 10,
-                                  child: FavoriteButton(hostel: hostel),
-                                ),
-                              ],
+                            return Reveal(
+                              index: index,
+                              child: HostelCard(
+                                name: hostel.name,
+                                location: hostel.area,
+                                price:
+                                    'PKR ${_formatPrice(hostel.monthlyRent)} / mo',
+                                rating: hostel.rating,
+                                imageUrl: '',
+                                imagePath: hostel.imagePaths.isEmpty
+                                    ? null
+                                    : hostel.imagePaths.first,
+                                assetPath: hostel.coverAsset,
+                                heroTag: 'disc-${hostel.id ?? hostel.name}',
+                                distanceKm: hostel.distanceKm,
+                                availableBeds: hostel.availableBeds,
+                                facilities: _cardFacilities(hostel),
+                                topRight: FavoriteButton(hostel: hostel),
+                                onTap: () => _openHostel(hostel),
+                              ),
                             );
                           },
                           ),

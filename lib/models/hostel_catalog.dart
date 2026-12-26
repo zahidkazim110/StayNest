@@ -1,13 +1,10 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart' show rootBundle;
-
 import 'booking_record.dart';
 import 'booking_storage.dart';
+import 'dummy_hostels.dart';
 import 'hostel.dart';
 import 'owner_hostel.dart';
 
-/// A review that ships with a bundled sample hostel.
+/// A review that ships with a demo hostel.
 class SampleReview {
   final int rating;
   final String comment;
@@ -20,21 +17,14 @@ class SampleReview {
   });
 }
 
-/// Builds the list of hostels the student screens show: the bundled sample
-/// listings (Islamabad and Rawalpindi) plus the listings owners saved on this
-/// device. Every student screen reads hostels through here, so they all agree.
+/// Builds the list of hostels the student screens show: the four demo hostels
+/// plus the listings owners saved on this device. Every student screen reads hostels through here, so they all agree.
 class HostelCatalog {
   HostelCatalog._();
 
-  static const String _hostelsAsset = 'assets/data/sample_hostels.json';
-  static const String _reviewsAsset = 'assets/data/sample_reviews.json';
-
-  static List<Hostel>? _sampleCache;
-  static Map<String, List<SampleReview>>? _reviewCache;
-
   /// Owner listings first (newest on top), then the sample hostels.
   static Future<List<Hostel>> load() async {
-    final samples = await _loadSamples();
+    final samples = DummyHostels.all;
     final owner = await _loadOwnerListings();
     final reserved = await _reservedBeds();
 
@@ -57,41 +47,6 @@ class HostelCatalog {
     } catch (_) {
       return const [];
     }
-  }
-
-  static Future<List<Hostel>> _loadSamples() async {
-    final cached = _sampleCache;
-    if (cached != null) return cached;
-    try {
-      final raw = await rootBundle.loadString(_hostelsAsset);
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      final list = <Hostel>[];
-      for (final item in decoded) {
-        try {
-          list.add(_fromSampleMap(Map<String, dynamic>.from(item as Map)));
-        } catch (_) {
-          // Skip one damaged entry.
-        }
-      }
-      _sampleCache = list;
-      return list;
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  /// Parses one entry of the sample asset. The entry uses the same keys as a
-  /// saved owner listing, plus rating, distance and a short area label.
-  static Hostel _fromSampleMap(Map<String, dynamic> map) {
-    final listing = OwnerHostel.fromMap(map);
-    final label = map['areaLabel']?.toString() ?? listing.address;
-    return fromListing(
-      listing,
-      area: '$label, ${listing.city}',
-      rating: (map['rating'] as num?)?.toDouble() ?? 0,
-      distanceKm: (map['distanceKm'] as num?)?.toDouble() ?? 0,
-      isOwnerListing: false,
-    );
   }
 
   /// Beds held by Pending and Confirmed requests for sample hostels, by hostel
@@ -140,6 +95,8 @@ class HostelCatalog {
       roomPrices: hostel.roomPrices,
       roomAvailability: availability,
       imagePaths: hostel.imagePaths,
+      coverAsset: hostel.coverAsset,
+      galleryAssets: hostel.galleryAssets,
     );
   }
 
@@ -221,32 +178,13 @@ class HostelCatalog {
     return facilities;
   }
 
-  /// Reviews that ship with a sample hostel (empty for owner listings).
+  /// Reviews that ship with a demo hostel (empty for owner listings).
   static Future<List<SampleReview>> sampleReviewsFor(String? hostelId) async {
-    if (hostelId == null) return const [];
-    final cached = _reviewCache;
-    if (cached != null) return cached[hostelId] ?? const [];
-
-    final loaded = <String, List<SampleReview>>{};
-    try {
-      final raw = await rootBundle.loadString(_reviewsAsset);
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      for (final entry in decoded.entries) {
-        final list = <SampleReview>[];
-        for (final item in entry.value as List<dynamic>) {
-          final map = Map<String, dynamic>.from(item as Map);
-          list.add(SampleReview(
-            rating: (map['rating'] as num?)?.toInt() ?? 5,
-            comment: map['comment']?.toString() ?? '',
-            author: map['author']?.toString() ?? 'StayNest student',
-          ));
-        }
-        loaded[entry.key] = list;
-      }
-    } catch (_) {
-      // The reviews are optional; show none if the file cannot be read.
-    }
-    _reviewCache = loaded;
-    return loaded[hostelId] ?? const [];
+    final list = DummyHostels.reviews[hostelId];
+    if (list == null) return const [];
+    return [
+      for (final r in list)
+        SampleReview(rating: r.rating, comment: r.comment, author: r.author),
+    ];
   }
 }

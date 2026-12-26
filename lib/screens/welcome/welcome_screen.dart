@@ -2,14 +2,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../components/app_icon.dart';
 import '../../components/buttons/primary_button.dart';
+import '../../components/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../models/session_storage.dart';
 import '../authentication/role_selection_screen.dart';
 import '../tutorial/tutorial_screen.dart';
-import '../../core/theme/app_icons.dart';
-import '../../components/app_icon.dart';
 
+/// First screen. A deep green night brightens into morning, three hostel
+/// pictures pop in one after another, then the sheet with the message and the
+/// Get Started button rises. Nothing overlaps the text.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -19,60 +23,60 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen>
     with TickerProviderStateMixin {
-  late AnimationController entrance;
-  late AnimationController floating;
-  late AnimationController pulse;
-  late AnimationController door;
+  static const _covers = [
+    'assets/images/hostels/cover_campus_view.jpg',
+    'assets/images/hostels/cover_university_living.jpg',
+    'assets/images/hostels/cover_green_valley.jpg',
+  ];
 
-  bool opening = false;
+  late final AnimationController _intro;
+  late final AnimationController _float;
+  late final AnimationController _exit;
+  bool _opening = false;
+  bool _started = false;
 
   @override
   void initState() {
     super.initState();
-
-    entrance = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    )..forward();
-
-    floating = AnimationController(
+    _intro = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2600),
-    )..repeat(reverse: true);
-
-    pulse = AnimationController(
+    );
+    _float = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-
-    door = AnimationController(
+      duration: const Duration(milliseconds: 3200),
+    );
+    _exit = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1300),
+      duration: const Duration(milliseconds: 700),
     );
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (reduceMotion(context)) {
+      _intro.value = 1;
+    } else {
+      _intro.forward();
+      _float.repeat(reverse: true);
+    }
+  }
+
+  @override
   void dispose() {
-    entrance.dispose();
-    floating.dispose();
-    pulse.dispose();
-    door.dispose();
+    _intro.dispose();
+    _float.dispose();
+    _exit.dispose();
     super.dispose();
   }
 
-  Future<void> openDoor() async {
-    if (opening) return;
-
-    setState(() {
-      opening = true;
-    });
-
-    await door.forward();
-
-    if (!mounted) return;
-
-    await Future.delayed(const Duration(milliseconds: 350));
-
+  Future<void> _openDoor() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    if (!reduceMotion(context)) await _exit.forward();
     if (!mounted) return;
 
     var onboardingDone = false;
@@ -81,357 +85,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     } catch (_) {
       onboardingDone = false;
     }
-
     if (!mounted) return;
 
-    final Widget destination = onboardingDone
-        ? const RoleSelectionScreen()
-        : const TutorialScreen();
+    final Widget destination =
+        onboardingDone ? const RoleSelectionScreen() : const TutorialScreen();
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 1100),
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return destination;
-        },
+        transitionDuration: const Duration(milliseconds: 650),
+        pageBuilder: (context, animation, secondaryAnimation) => destination,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeInOutCubic,
-          );
-
-          return FadeTransition(
-            opacity: curved,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 1.12, end: 1).animate(curved),
-              child: child,
-            ),
-          );
+          final curved =
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+          return FadeTransition(opacity: curved, child: child);
         },
-      ),
-    );
-  }
-
-  Widget buildWindow() {
-    return Container(
-      height: 30,
-      width: 25,
-      decoration: BoxDecoration(
-        color: const Color(0xFFDCEFE9),
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: const Color(0xFFB8DCD2), width: 1.5),
-      ),
-      child: const AppIcon(
-        AppIcons.windowRounded,
-        size: 17,
-        color: AppColors.primary,
-      ),
-    );
-  }
-
-  Widget floatingCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(13),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 18,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            height: 33,
-            width: 33,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: AppIcon(icon, color: color, size: 19),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget hostelIllustration(double floatValue) {
-    return SizedBox(
-      height: 320,
-      width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          // Background glow
-          Container(
-            height: 225,
-            width: 225,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primaryLight,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  blurRadius: 45,
-                  spreadRadius: 15,
-                ),
-              ],
-            ),
-          ),
-
-          // Hostel building
-          Transform.translate(
-            offset: Offset(0, -floatValue * 0.3),
-            child: Container(
-              height: 205,
-              width: 165,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFDCEFE9), width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.shadow,
-                    blurRadius: 25,
-                    offset: const Offset(0, 15),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    height: 38,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(15),
-                      ),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        'STUDENT RESIDENCE',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [buildWindow(), buildWindow(), buildWindow()],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [buildWindow(), buildWindow(), buildWindow()],
-                  ),
-
-                  const Spacer(),
-
-                  // Door animation
-                  SizedBox(
-                    height: 55,
-                    width: 57,
-                    child: Stack(
-                      alignment: Alignment.bottomCenter,
-                      children: [
-                        // Warm light inside the entrance
-                        AnimatedBuilder(
-                          animation: door,
-                          builder: (context, child) {
-                            return Container(
-                              height: 49,
-                              width: 35,
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withValues(
-                                  alpha: 0.15 + door.value * 0.65,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.orange.withValues(
-                                      alpha: door.value * 0.65,
-                                    ),
-                                    blurRadius: 25 * door.value,
-                                    spreadRadius: 5 * door.value,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-
-                        // Door frame
-                        Container(
-                          height: 48,
-                          width: 39,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF9C6B43),
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(7),
-                            ),
-                            border: Border.all(
-                              color: const Color(0xFF704323),
-                              width: 2,
-                            ),
-                          ),
-                        ),
-
-                        // Rotating door
-                        AnimatedBuilder(
-                          animation: door,
-                          builder: (context, child) {
-                            return Transform(
-                              alignment: Alignment.centerLeft,
-                              transform: Matrix4.identity()
-                                ..setEntry(3, 2, 0.002)
-                                ..rotateY(-door.value * 1.35),
-                              child: Container(
-                                height: 45,
-                                width: 34,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFB77A43),
-                                      Color(0xFF754522),
-                                    ],
-                                  ),
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(5),
-                                  ),
-                                  border: Border.all(
-                                    color: const Color(0xFF633A20),
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: const Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Padding(
-                                    padding: EdgeInsets.only(right: 5),
-                                    child: AppIcon(
-                                      AppIcons.circle,
-                                      color: Color(0xFFFFD477),
-                                      size: 6,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 2),
-                ],
-              ),
-            ),
-          ),
-
-          // Floating location card
-          Positioned(
-            left: 0,
-            top: 38 + floatValue,
-            child: floatingCard(
-              icon: AppIcons.locationOnRounded,
-              title: 'Prime Locations',
-              subtitle: 'Near your university',
-              color: AppColors.primary,
-            ),
-          ),
-
-          // Verified hostel card
-          Positioned(
-            right: 0,
-            top: 112 - floatValue,
-            child: floatingCard(
-              icon: AppIcons.verifiedRounded,
-              title: 'Verified Hostels',
-              subtitle: 'Trusted listings',
-              color: AppColors.success,
-            ),
-          ),
-
-          // Budget card
-          Positioned(
-            left: 8,
-            bottom: 5 - floatValue * 0.5,
-            child: floatingCard(
-              icon: AppIcons.accountBalanceWallet,
-              title: 'Budget Friendly',
-              subtitle: 'Compare monthly rent',
-              color: AppColors.warning,
-            ),
-          ),
-
-          // Pulsing location indicator
-          Positioned(
-            right: 20,
-            bottom: 30,
-            child: AnimatedBuilder(
-              animation: pulse,
-              builder: (context, child) {
-                return Transform.scale(
-                  scale: 0.9 + pulse.value * 0.2,
-                  child: Container(
-                    height: 39,
-                    width: 39,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.13),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const AppIcon(
-                      AppIcons.nearMeRounded,
-                      color: AppColors.primary,
-                      size: 22,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -439,209 +106,330 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxHeight < 730;
+      backgroundColor: const Color(0xFF0B3B36),
+      body: LayoutBuilder(
+        builder: (context, box) {
+          final heroHeight = (box.maxHeight * 0.47).clamp(250.0, 430.0);
+          final total = math.max(box.maxHeight, heroHeight + 380);
+          return SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: SizedBox(
+              height: total,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: _sky()),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: heroHeight,
+                    child: SafeArea(
+                      bottom: false,
+                      child: _hero(heroHeight),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: heroHeight - 28,
+                    bottom: 0,
+                    child: _sheet(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 20),
+  /// Night to morning: the gradient shifts while the sun climbs.
+  Widget _sky() {
+    return AnimatedBuilder(
+      animation: _intro,
+      builder: (context, _) {
+        final t = Curves.easeInOutCubic.transform(
+          Interval(0.0, 0.8).transform(_intro.value),
+        );
+        final top = Color.lerp(
+            const Color(0xFF082C29), const Color(0xFF0B6F66), t)!;
+        final bottom = Color.lerp(
+            const Color(0xFF0B3B36), const Color(0xFF58B9A5), t)!;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [top, bottom],
+            ),
+          ),
+          child: CustomPaint(painter: _HillsPainter(t)),
+        );
+      },
+    );
+  }
 
-                      // Animated brand logo
-                      ScaleTransition(
-                        scale: CurvedAnimation(
-                          parent: entrance,
-                          curve: Curves.easeOutBack,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              height: 47,
-                              width: 47,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF087F75),
-                                    AppColors.primary,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(15),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.25,
-                                    ),
-                                    blurRadius: 15,
-                                    offset: const Offset(0, 7),
+  Widget _hero(double height) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_intro, _float, _exit]),
+      builder: (context, _) {
+        final exit = Curves.easeInCubic.transform(_exit.value);
+        final logoIn = Curves.easeOutCubic
+            .transform(const Interval(0.05, 0.35).transform(_intro.value));
+        return LayoutBuilder(
+          builder: (context, box) {
+            final cardW = math.min(box.maxWidth * 0.44, 190.0);
+            final cardH = math.min(cardW * 1.28, height * 0.56);
+            final width = cardH / 1.28;
+            return Opacity(
+              opacity: 1 - exit,
+              child: Transform.scale(
+                scale: 1 + exit * 0.08,
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    Positioned(
+                      top: 16,
+                      left: 24,
+                      right: 24,
+                      child: Opacity(
+                        opacity: logoIn,
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - logoIn) * -10),
+                          child: Semantics(
+                            identifier: 'splash_logo',
+                            label: 'StayNest',
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  height: 42,
+                                  width: 42,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                ],
-                              ),
-                              child: const AppIcon(
-                                AppIcons.homeWorkRounded,
-                                color: Colors.white,
-                                size: 27,
-                              ),
+                                  child: const AppIcon(
+                                    AppIcons.homeWorkRounded,
+                                    color: AppColors.primary,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Text(
+                                  'StayNest',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    letterSpacing: -0.6,
+                                  ),
+                                ),
+                              ],
                             ),
-
-                            const SizedBox(width: 12),
-
-                            const Text(
-                              'StayNest',
-                              style: TextStyle(
-                                fontSize: 25,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                                letterSpacing: -0.8,
-                              ),
-                            ),
-
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 76,
+                      child: SizedBox(
+                        width: width * 2.1,
+                        height: cardH + 36,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: [
+                            _fanCard(0, -width * 0.62, 14, -0.13, width, cardH),
+                            _fanCard(2, width * 0.62, 14, 0.13, width, cardH),
+                            _fanCard(1, 0, -4, 0, width * 1.06, cardH * 1.06),
                           ],
                         ),
                       ),
-
-                      SizedBox(height: compact ? 12 : 25),
-
-                      // Floating hostel animation
-                      AnimatedBuilder(
-                        animation: Listenable.merge([floating, pulse]),
-                        builder: (context, child) {
-                          final value = math.sin(floating.value * math.pi) * 8;
-
-                          return Semantics(
-                            identifier: 'splash_logo',
-                            label: 'StayNest',
-                            child: hostelIllustration(value),
-                          );
-                        },
-                      ),
-
-                      // Animated welcome text
-                      FadeTransition(
-                        opacity: entrance,
-                        child: SlideTransition(
-                          position:
-                              Tween<Offset>(
-                                begin: const Offset(0, 0.25),
-                                end: Offset.zero,
-                              ).animate(
-                                CurvedAnimation(
-                                  parent: entrance,
-                                  curve: Curves.easeOutCubic,
-                                ),
-                              ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryLight,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Text(
-                                  'YOUR STUDENT LIFE, SIMPLIFIED',
-                                  style: TextStyle(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
-                                    letterSpacing: 1,
-                                  ),
-                                ),
-                              ),
-
-                              const SizedBox(height: 13),
-
-                              const Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(text: 'Find Your Perfect\n'),
-                                    TextSpan(
-                                      text: 'Student Hostel.',
-                                      style: TextStyle(
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                style: TextStyle(
-                                  fontSize: 32,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -1.2,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              const Text(
-                                'Explore verified hostels, compare facilities '
-                                'and discover affordable student accommodation '
-                                'in Rawalpindi and Islamabad.',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  height: 1.6,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 22),
-
-                      // Animated Get Started button
-                      PrimaryButton(
-                        text: opening
-                            ? 'Opening your new home...'
-                            : 'Get Started',
-                        onPressed: openDoor,
-                        icon: opening
-                            ? AppIcons.doorSlidingRounded
-                            : AppIcons.arrowForwardRounded,
-                        height: 58,
-                        isBusy: opening,
-                        semanticsId: opening ? 'btn_opening' : 'btn_get_started',
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      const Center(
-                        child: Text(
-                          'A smarter way to find your next home.',
-                          style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  /// One hostel picture that pops in with a springy overshoot.
+  Widget _fanCard(
+    int slot,
+    double dx,
+    double dy,
+    double angle,
+    double w,
+    double h,
+  ) {
+    const order = [1, 0, 2]; // centre pops first, then left, then right
+    final rank = order[slot];
+    final start = 0.22 + rank * 0.13;
+    final pop = Curves.easeOutBack.transform(
+      Interval(start, math.min(start + 0.34, 1), curve: Curves.linear)
+          .transform(_intro.value),
+    );
+    final bob = math.sin((_float.value + slot * 0.33) * math.pi) * 5;
+    return Transform.translate(
+      offset: Offset(dx, dy + bob),
+      child: Transform.rotate(
+        angle: angle * pop,
+        child: Transform.scale(
+          scale: pop.clamp(0.0, 1.2),
+          child: Container(
+            width: w,
+            height: h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white, width: 4),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x55000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(
+                _covers[slot],
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                cacheWidth: 600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sheet() {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_intro, _exit]),
+      builder: (context, child) {
+        final rise = Curves.easeOutCubic
+            .transform(const Interval(0.5, 0.95).transform(_intro.value));
+        final exit = Curves.easeInCubic.transform(_exit.value);
+        return Transform.translate(
+          offset: Offset(0, (1 - rise) * 80 + exit * 120),
+          child: Opacity(opacity: rise * (1 - exit), child: child),
+        );
+      },
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Find your perfect student hostel.',
+                  style: TextStyle(
+                    fontSize: 29,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Explore verified hostels, compare facilities and discover '
+                  'affordable student accommodation in Rawalpindi and '
+                  'Islamabad.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.6,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                PrimaryButton(
+                  text: _opening ? 'Opening your new home...' : 'Get Started',
+                  onPressed: _openDoor,
+                  icon: _opening
+                      ? AppIcons.doorSlidingRounded
+                      : AppIcons.arrowForwardRounded,
+                  height: 58,
+                  isBusy: _opening,
+                  semanticsId: _opening ? 'btn_opening' : 'btn_get_started',
+                ),
+                const SizedBox(height: 14),
+                const Center(
+                  child: Text(
+                    'A smarter way to find your next home.',
+                    style: TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
+/// Two soft ridgelines of the Margalla hills along the bottom of the sky.
+class _HillsPainter extends CustomPainter {
+  final double t;
+  _HillsPainter(this.t);
 
+  @override
+  void paint(Canvas canvas, Size size) {
+    final base = size.height * 0.56;
+    void ridge(double y, double amp, double phase, Color color) {
+      final path = Path()..moveTo(0, size.height);
+      path.lineTo(0, y);
+      const steps = 40;
+      for (var i = 0; i <= steps; i++) {
+        final x = size.width * i / steps;
+        final wave = math.sin(i / steps * math.pi * 2.2 + phase) * amp +
+            math.sin(i / steps * math.pi * 5.1 + phase * 2) * amp * 0.35;
+        path.lineTo(x, y - wave);
+      }
+      path.lineTo(size.width, size.height);
+      path.close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
 
+    // Sun glow behind the hills.
+    final glow = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          const Color(0xFFFFE2A8).withValues(alpha: 0.55 * t),
+          const Color(0x00FFE2A8),
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.78, base - 40 * t),
+          radius: size.width * 0.55,
+        ),
+      );
+    canvas.drawRect(Offset.zero & size, glow);
+
+    ridge(base, 22, 0.6, Color.lerp(const Color(0xFF0A4A44), const Color(0xFF2E8F7F), t)!.withValues(alpha: 0.75));
+    ridge(base + 40, 16, 2.1, Color.lerp(const Color(0xFF083A36), const Color(0xFF14675D), t)!);
+  }
+
+  @override
+  bool shouldRepaint(_HillsPainter old) => old.t != t;
+}

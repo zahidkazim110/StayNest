@@ -22,6 +22,12 @@ class Hostel {
   /// Photo files an owner added on this device (owner listings only).
   final List<String> imagePaths;
 
+  /// Bundled picture shown for the built-in demo hostels.
+  final String? coverAsset;
+
+  /// Extra bundled pictures (rooms) for the demo hostels.
+  final List<String> galleryAssets;
+
   const Hostel({
     required this.name,
     required this.area,
@@ -40,6 +46,8 @@ class Hostel {
     this.roomPrices,
     this.roomAvailability,
     this.imagePaths = const [],
+    this.coverAsset,
+    this.galleryAssets = const [],
   });
 
   /// Monthly rent per bed for [roomType], falling back to the lowest rent.
