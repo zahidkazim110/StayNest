@@ -1,7 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/launcher.dart';
 import '../../models/hostel.dart';
 import '../../components/buttons/favorite_button.dart';
 import '../room_selection/room_selection_screen.dart';
@@ -45,6 +47,10 @@ class HostelDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                if (hostel.imagePaths.isNotEmpty) ...[
+                  _photoStrip(),
+                  const SizedBox(height: 20),
+                ],
                 _titleSection(),
                 const SizedBox(height: 24),
                 _priceSection(),
@@ -100,6 +106,33 @@ class HostelDetailsScreen extends StatelessWidget {
         ],
       ),
       bottomNavigationBar: _bookingBar(context),
+    );
+  }
+
+  Widget _photoStrip() {
+    return SizedBox(
+      height: 190,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: hostel.imagePaths.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        itemBuilder: (context, index) => ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.file(
+            File(hostel.imagePaths[index]),
+            width: 280,
+            height: 190,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Container(
+              width: 280,
+              height: 190,
+              color: AppColors.primaryLight,
+              alignment: Alignment.center,
+              child: const AppIcon(AppIcons.apartmentRounded, size: 48),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -427,7 +460,7 @@ class HostelDetailsScreen extends StatelessWidget {
                 if (hostel.contactPhone?.isNotEmpty == true) ...[
                   const SizedBox(height: 7),
                   Text(
-                    'Owner contact: ${hostel.contactPhone}',
+                    'Hostel contact: ${hostel.contactPhone}',
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
@@ -438,21 +471,29 @@ class HostelDetailsScreen extends StatelessWidget {
                     style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600),
                   ),
                 ],
-                if (hostel.googleMapsUrl?.isNotEmpty == true) ...[
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: hostel.googleMapsUrl!));
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Google Maps link copied. Paste it into Google Maps to navigate.')),
-                        );
-                      }
-                    },
-                    icon: const AppIcon(AppIcons.mapOutlined, size: 17),
-                    label: const Text('Copy Google Maps location'),
-                  ),
-                ],
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => Launcher.openMap(
+                        context,
+                        url: hostel.googleMapsUrl,
+                        query: '${hostel.name}, ${hostel.area}',
+                      ),
+                      icon: const AppIcon(AppIcons.mapOutlined, size: 17),
+                      label: const Text('Open in Google Maps'),
+                    ),
+                    if (hostel.contactPhone?.isNotEmpty == true)
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            Launcher.call(context, hostel.contactPhone),
+                        icon: const AppIcon(AppIcons.phoneOutlined, size: 17),
+                        label: const Text('Call hostel'),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),

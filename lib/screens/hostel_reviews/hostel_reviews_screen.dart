@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
+import '../../models/hostel_catalog.dart';
 import '../../models/profile_storage.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
@@ -21,6 +22,9 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
   final commentController = TextEditingController();
   int selectedRating = 5;
   List<_LocalReview> reviews = [];
+
+  /// Reviews that ship with a sample hostel. Never written back to storage.
+  List<_LocalReview> seeded = [];
   bool loading = true;
 
   String get _storageKey {
@@ -44,9 +48,18 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getStringList(_storageKey) ?? [];
     final loaded = raw.map(_LocalReview.decode).toList();
+    final sample = await HostelCatalog.sampleReviewsFor(widget.hostel.id);
+    final bundled = sample
+        .map((item) => _LocalReview(
+              rating: item.rating,
+              comment: item.comment,
+              author: item.author,
+            ))
+        .toList();
     if (!mounted) return;
     setState(() {
       reviews = loaded;
+      seeded = bundled;
       loading = false;
     });
   }
@@ -73,12 +86,13 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
       commentController.clear();
       selectedRating = 5;
     });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your demo review was saved on this device.')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Thanks! Your review was saved on this phone.')));
   }
 
   @override
   Widget build(BuildContext context) {
-    final average = reviews.isEmpty ? null : reviews.map((e) => e.rating).reduce((a, b) => a + b) / reviews.length;
+    final shown = [...reviews, ...seeded];
+    final average = shown.isEmpty ? null : shown.map((e) => e.rating).reduce((a, b) => a + b) / shown.length;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Reviews & Ratings', style: TextStyle(fontWeight: FontWeight.bold))),
@@ -96,9 +110,9 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                     Row(children: [
                       const AppIcon(AppIcons.starRounded, color: AppColors.gold),
                       const SizedBox(width: 5),
-                      Text(average == null ? 'No local reviews yet' : '${average.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                      Text(average == null ? 'No reviews yet' : '${average.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                       const Spacer(),
-                      Text('${reviews.length} review(s)', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Text('${shown.length} review(s)', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ]),
                   ]),
                 ),
@@ -131,10 +145,10 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                 const SizedBox(height: 20),
                 const Text('Student reviews', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 const SizedBox(height: 10),
-                if (reviews.isEmpty)
-                  const Padding(padding: EdgeInsets.all(18), child: Text('No reviews have been added on this device yet.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)))
+                if (shown.isEmpty)
+                  const Padding(padding: EdgeInsets.all(18), child: Text('No reviews yet. Be the first to share your experience.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)))
                 else
-                  ...reviews.map((review) => Container(
+                  ...shown.map((review) => Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(15),
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
@@ -150,7 +164,7 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                     ]),
                   )),
                 const SizedBox(height: 8),
-                const Text('Reviews are local demo content and are not shared with hostel owners or other users.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                const Text('Reviews you write are saved on this phone and are not shared with other users yet.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
     );

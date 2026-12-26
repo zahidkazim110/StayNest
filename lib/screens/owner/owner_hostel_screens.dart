@@ -13,6 +13,8 @@ import '../../models/owner_hostel.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
 
+export 'owner_bookings_screen.dart';
+
 class OwnerHostelsScreen extends StatefulWidget {
   const OwnerHostelsScreen({super.key});
   @override
@@ -723,18 +725,6 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
       ]),
     );
   }
-}
-
-class OwnerBookingsScreen extends StatelessWidget {
-  const OwnerBookingsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background, appBar: AppBar(title: const Text('Booking Requests')),
-    body: const _EmptyOwnerState(
-      icon: AppIcons.eventNoteRounded, title: 'No booking requests yet',
-      message: 'Student requests will appear here when StayNest is connected to its booking backend. You will be able to review, approve or decline each request.',
-    ),
-  );
 }
 
 class OwnerProfileScreen extends StatefulWidget {

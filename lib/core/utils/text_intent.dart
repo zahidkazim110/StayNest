@@ -1,4 +1,4 @@
-/// Tiny helpers for the demo assistant's keyword matching.
+/// Tiny helpers for the search assistant's keyword matching.
 class TextIntent {
   TextIntent._();
 

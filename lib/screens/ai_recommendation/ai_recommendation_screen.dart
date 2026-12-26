@@ -256,7 +256,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
             const Padding(
               padding: EdgeInsets.all(20),
               child: Text(
-                'No sample hostels are currently available in this city.',
+                'No hostels are listed in this city yet.',
                 textAlign: TextAlign.center,
               ),
             )

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../models/booking_record.dart';
+import '../../models/booking_storage.dart';
 import '../../models/owner_hostel.dart';
 import '../authentication/logout_dialog.dart';
 import 'owner_analytics_screen.dart';
@@ -16,6 +18,7 @@ class OwnerDashboardScreen extends StatefulWidget {
 
 class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   late Future<List<OwnerHostel>> _hostelsFuture;
+  late Future<int> _pendingFuture;
 
   @override
   void initState() {
@@ -25,6 +28,16 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   void _load() {
     _hostelsFuture = OwnerHostelStorage.getHostels();
+    _pendingFuture = _pendingRequests();
+  }
+
+  Future<int> _pendingRequests() async {
+    final hostels = await OwnerHostelStorage.getHostels();
+    final ids = hostels.map((hostel) => hostel.id).toSet();
+    final requests = await BookingStorage.getOwnerBookings(ids);
+    return requests
+        .where((item) => item.normalizedStatus == BookingStatus.pending)
+        .length;
   }
 
   Future<void> _open(Widget screen) async {
@@ -124,10 +137,17 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   icon: AppIcons.meetingRoomRounded, title: 'Manage Rooms',
                   subtitle: 'Set room types, rent and bed availability',
                   onTap: () => _open(const OwnerHostelsScreen())),
-                _ActionTile(
-                  icon: AppIcons.eventAvailableRounded, title: 'Booking Requests',
-                  subtitle: 'Review incoming student enquiries',
-                  onTap: () => _open(const OwnerBookingsScreen())),
+                FutureBuilder<int>(
+                  future: _pendingFuture,
+                  builder: (context, pending) {
+                    final count = pending.data ?? 0;
+                    return _ActionTile(
+                      icon: AppIcons.eventAvailableRounded, title: 'Booking Requests',
+                      subtitle: count == 0
+                          ? 'Review incoming student requests'
+                          : '$count request${count == 1 ? '' : 's'} waiting for your decision',
+                      onTap: () => _open(const OwnerBookingsScreen()));
+                  }),
                 _ActionTile(
                   icon: AppIcons.analyticsOutlined, title: 'Hostel Analytics',
                   subtitle: 'View occupancy and performance insights',
@@ -144,7 +164,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     AppIcon(AppIcons.infoOutlineRounded, color: AppColors.primary, size: 19),
                     SizedBox(width: 9),
                     Expanded(child: Text(
-                      'Your listings and room details are saved on this device for now. Connect the StayNest backend to publish them to students and receive live bookings.',
+                      'Your listings, room availability and booking requests are saved on this device. Students using this phone can see your hostels and send requests; sharing them with other phones needs the StayNest backend.',
                       style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary))),
                   ]),
                 ),

@@ -1,4 +1,6 @@
 class Hostel {
+  /// Stable id of the listing (sample id or owner listing id), when known.
+  final String? id;
   final String name;
   final String area;
   final int monthlyRent;
@@ -11,8 +13,14 @@ class Hostel {
   final String? description;
   final int? availableBeds;
   final bool isOwnerListing;
+
+  /// Id of the owner listing this hostel was built from (owner listings only).
+  final String? ownerListingId;
   final Map<String, int>? roomPrices;
   final Map<String, int>? roomAvailability;
+
+  /// Photo files an owner added on this device (owner listings only).
+  final List<String> imagePaths;
 
   const Hostel({
     required this.name,
@@ -22,14 +30,20 @@ class Hostel {
     required this.rating,
     required this.roomTypes,
     required this.facilities,
+    this.id,
     this.googleMapsUrl,
     this.contactPhone,
     this.description,
     this.availableBeds,
     this.isOwnerListing = false,
+    this.ownerListingId,
     this.roomPrices,
     this.roomAvailability,
+    this.imagePaths = const [],
   });
+
+  /// Monthly rent per bed for [roomType], falling back to the lowest rent.
+  int rentFor(String roomType) => roomPrices?[roomType] ?? monthlyRent;
 
   String? operator [](String key) {
     switch (key) {

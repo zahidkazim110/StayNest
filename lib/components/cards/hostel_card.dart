@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -12,6 +14,12 @@ class HostelCard extends StatelessWidget {
   final String imageUrl;
   final VoidCallback onTap;
 
+  /// Photo file an owner added on this device. Shown instead of [imageUrl].
+  final String? imagePath;
+  final double distanceKm;
+  final int? availableBeds;
+  final List<String> facilities;
+
   const HostelCard({
     super.key,
     required this.name,
@@ -20,6 +28,10 @@ class HostelCard extends StatelessWidget {
     required this.rating,
     required this.imageUrl,
     required this.onTap,
+    this.imagePath,
+    this.distanceKm = 0,
+    this.availableBeds,
+    this.facilities = const [],
   });
 
   @override
@@ -59,7 +71,14 @@ class HostelCard extends StatelessWidget {
                 child: SizedBox(
                   height: 174,
                   width: double.infinity,
-                  child: imageUrl.trim().isEmpty
+                  child: (imagePath != null && imagePath!.isNotEmpty)
+                      ? Image.file(
+                          File(imagePath!),
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              _imagePlaceholder(),
+                        )
+                      : imageUrl.trim().isEmpty
                       ? _imagePlaceholder()
                       : Image.network(
                           imageUrl,
@@ -135,6 +154,21 @@ class HostelCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (distanceKm > 0 || availableBeds != null) ...[
+                      const SizedBox(height: 8),
+                      _metaRow(),
+                    ],
+                    if (facilities.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: facilities
+                            .take(4)
+                            .map((item) => _facilityChip(item))
+                            .toList(),
+                      ),
+                    ],
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
                       child: Divider(height: 1),
@@ -187,6 +221,58 @@ class HostelCard extends StatelessWidget {
             ],
           ),
         ),
+        ),
+      ),
+    );
+  }
+
+  Widget _metaRow() {
+    final beds = availableBeds;
+    return Row(
+      children: [
+        if (distanceKm > 0) ...[
+          const AppIcon(
+            AppIcons.nearMeOutlined,
+            size: 15,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '${distanceKm.toStringAsFixed(1)} km from campus',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+        if (distanceKm > 0 && beds != null) const SizedBox(width: 12),
+        if (beds != null)
+          Text(
+            beds == 0 ? 'Full' : '$beds beds free',
+            style: TextStyle(
+              color: beds == 0 ? AppColors.error : AppColors.success,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _facilityChip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceSecondary,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
