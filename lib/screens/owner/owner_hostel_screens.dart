@@ -128,12 +128,14 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                     ]),
                   ],
                   const SizedBox(height: 14),
-                  Row(children: [
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 15, runSpacing: 4,
+                    children: [
                     _MiniInfo(icon: AppIcons.meetingRoomOutlined, label: '${hostel.rooms.length} rooms'),
-                    const SizedBox(width: 15),
                     _MiniInfo(icon: AppIcons.bedOutlined,
                       label: '${hostel.rooms.fold<int>(0, (sum, room) => sum + room.availableBeds)} beds free'),
-                    const Spacer(),
                     Text('${hostel.facilities.length} facilities',
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ]),

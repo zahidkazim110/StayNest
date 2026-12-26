@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
 import '../../models/owner_hostel.dart';
@@ -112,9 +113,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const Padding(padding: EdgeInsets.all(25), child: Center(child: CircularProgressIndicator()))
                 else
-                  GridView.count(
-                    crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.55,
+                  GridView(
+                    shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: context.cardColumns * 2,
+                      crossAxisSpacing: 11, mainAxisSpacing: 11, mainAxisExtent: 132,
+                    ),
                     children: [
                       _StatCard(title: 'My hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
                       _StatCard(title: 'Rooms listed', value: rooms.toString(), icon: AppIcons.meetingRoomRounded),
@@ -198,8 +202,10 @@ class _StatCard extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
       AppIcon(icon, color: AppColors.primary, size: 22),
       const SizedBox(height: 7),
-      Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      Text(title, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]),
   );
 }
@@ -213,17 +219,21 @@ class _ActionTile extends StatelessWidget {
     required this.onTap, this.prominent = false});
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    decoration: BoxDecoration(
-      color: prominent ? AppColors.primaryLight : Colors.white,
-      borderRadius: BorderRadius.circular(15), border: Border.all(color: AppColors.border)),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+    color: prominent ? AppColors.primaryLight : Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+      side: const BorderSide(color: AppColors.border)),
     child: ListTile(
       onTap: onTap,
       leading: AppIcon(icon, color: AppColors.primary, size: 25),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: const AppIcon(AppIcons.arrowForwardIosRounded, size: 14, color: AppColors.textSecondary),
+    ),
     ),
   );
 }

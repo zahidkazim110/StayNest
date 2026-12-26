@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/utils/responsive.dart';
 import 'models/user_role.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/owner/owner_dashboard_screen.dart';
@@ -29,12 +30,8 @@ class StayNestApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'StayNest',
       theme: AppTheme.lightTheme,
-      // Keep layouts stable when the phone's font size is very large or small.
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        minScaleFactor: 0.9,
-        maxScaleFactor: 1.2,
-        child: child ?? const SizedBox.shrink(),
-      ),
+      // Limits extreme font sizes and keeps a readable column on wide screens.
+      builder: stayNestAppBuilder,
       home: _startScreen(),
     );
   }
