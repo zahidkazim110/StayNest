@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -215,10 +216,29 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
+/// Tests draw text with a square placeholder font that is about twice as wide
+/// as real text, which would report overflows that never happen on a phone.
+/// Loading the real Roboto (what the app uses on Android) gives true widths.
+Future<void> _loadRoboto() async {
+  final loader = FontLoader('Roboto');
+  for (final name in const [
+    'Regular',
+    'Medium',
+    'SemiBold',
+    'Bold',
+    'ExtraBold',
+  ]) {
+    final bytes = File('test/fonts/Roboto-$name.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    await _loadRoboto();
     // Secure storage has no platform side in tests.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
