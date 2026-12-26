@@ -6,10 +6,13 @@ import 'app_icons.dart';
 class AppTheme {
   AppTheme._();
 
+  /// Plus Jakarta Sans, bundled in assets/fonts/jakarta (SIL Open Font License).
+  static const String fontFamily = 'PlusJakartaSans';
+
   static ThemeData get lightTheme {
     final base = ThemeData(
       useMaterial3: true,
-      fontFamily: 'Roboto',
+      fontFamily: fontFamily,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -36,14 +39,17 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 19,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
       ),
+      primaryTextTheme: base.primaryTextTheme.apply(fontFamily: fontFamily),
       textTheme: base.textTheme.copyWith(
         headlineLarge: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 30,
           height: 1.15,
@@ -51,6 +57,7 @@ class AppTheme {
           letterSpacing: -0.8,
         ),
         headlineMedium: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 25,
           height: 1.2,
@@ -58,27 +65,32 @@ class AppTheme {
           letterSpacing: -0.5,
         ),
         titleLarge: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
         titleMedium: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
         bodyLarge: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 15,
           height: 1.5,
         ),
         bodyMedium: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textSecondary,
           fontSize: 13,
           height: 1.5,
         ),
         labelLarge: const TextStyle(
+          fontFamily: fontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
@@ -108,6 +120,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(17),
           ),
           textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.1,
@@ -123,6 +136,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -132,6 +146,7 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surface,
         hintStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textMuted,
           fontSize: 13,
         ),
@@ -164,6 +179,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.textPrimary,
         contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: Colors.white,
           fontWeight: FontWeight.w500,
         ),
@@ -182,6 +198,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
+            fontFamily: fontFamily,
             color: selected ? AppColors.primary : AppColors.textMuted,
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -192,6 +209,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -204,15 +222,29 @@ class AppTheme {
           borderRadius: BorderRadius.circular(22),
         ),
         titleTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w800,
         ),
         contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textSecondary,
           fontSize: 14,
           height: 1.45,
         ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 3,
+        highlightElevation: 6,
+        extendedTextStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.surface,
@@ -226,6 +258,7 @@ class AppTheme {
         selectedColor: AppColors.primaryLight,
         side: const BorderSide(color: AppColors.border),
         labelStyle: const TextStyle(
+          fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w600,

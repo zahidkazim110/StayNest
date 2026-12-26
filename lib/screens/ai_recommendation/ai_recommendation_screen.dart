@@ -104,9 +104,6 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('AI Hostel Recommendations'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),

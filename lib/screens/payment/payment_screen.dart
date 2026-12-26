@@ -1,6 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿import '../../components/motion/motion.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../room_selection/room_selection_screen.dart' show roomPictureFor;
 import '../../models/hostel.dart';
 import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
@@ -97,11 +99,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          icon: const AppIcon(
-            AppIcons.checkCircle,
-            color: AppColors.success,
-            size: 55,
-          ),
+          icon: const DrawnCheck(size: 68),
           title: const Text('Request sent'),
           content: Text(
             'Your booking request ${booking.reference} for '
@@ -158,31 +156,67 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
           const SizedBox(height: 15),
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(color: AppColors.border),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x12172B2A),
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  widget.hostel.name,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.asset(
+                        roomPictureFor(widget.roomType),
+                        width: 76,
+                        height: 76,
+                        fit: BoxFit.cover,
+                        cacheWidth: 260,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.hostel.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              height: 1.25,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            widget.hostel.area,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.hostel.area,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const Divider(height: 25),
+                const Divider(height: 26),
                 _summaryRow('Room Type', widget.roomType),
                 const SizedBox(height: 12),
                 _summaryRow(
@@ -212,22 +246,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
             final name = method['name'] as String;
             final isSelected = selectedMethod == name;
 
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  selectedMethod = name;
-                });
-              },
-              child: Container(
+            return Pressable(
+              onTap: () => setState(() => selectedMethod = name),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  color: isSelected ? AppColors.primaryLight : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.border,
+                    color: isSelected ? AppColors.primary : AppColors.border,
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -246,7 +276,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           Text(
                             name,
                             style: const TextStyle(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
                             ),
                           ),
