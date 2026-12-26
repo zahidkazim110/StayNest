@@ -140,11 +140,14 @@ class RoleSelectionScreen extends StatelessWidget {
                     size: 14,
                   ),
                   SizedBox(width: 6),
-                  Text(
-                    'You can continue securely with your account',
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12,
+                  Flexible(
+                    child: Text(
+                      'You can continue securely with your account',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
