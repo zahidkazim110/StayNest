@@ -15,11 +15,9 @@ class ProfileSettingsScreen extends StatefulWidget {
 class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   static const _notificationsKey = 'staynest_setting_notifications';
   static const _tipsKey = 'staynest_setting_tips';
-  static const _languageKey = 'staynest_setting_language';
 
   bool notifications = true;
   bool recommendationTips = true;
-  String language = 'English';
   bool loading = true;
 
   @override
@@ -34,7 +32,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     setState(() {
       notifications = prefs.getBool(_notificationsKey) ?? true;
       recommendationTips = prefs.getBool(_tipsKey) ?? true;
-      language = prefs.getString(_languageKey) ?? 'English';
       loading = false;
     });
   }
@@ -42,14 +39,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   Future<void> _saveBool(String key, bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, value);
-  }
-
-  Future<void> _saveLanguage(String value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_languageKey, value);
-    if (!mounted) return;
-    setState(() => language = value);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Preference saved. Language switching across the app is not connected yet.')));
   }
 
   @override
@@ -67,7 +56,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primary,
               title: const Text('Notifications'),
-              subtitle: const Text('Enable in-app notification preferences'),
+              subtitle: const Text('Show booking updates in the notification centre'),
               value: notifications,
               onChanged: (value) {
                 setState(() => notifications = value);
@@ -78,8 +67,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primary,
-              title: const Text('Recommendation tips'),
-              subtitle: const Text('Show helpful hostel discovery suggestions'),
+              title: const Text('Search shortcuts on Home'),
+              subtitle: const Text('Show AI picks, Saved, Compare and Assistant on the home screen'),
               value: recommendationTips,
               onChanged: (value) {
                 setState(() => recommendationTips = value);
@@ -90,28 +79,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           const SizedBox(height: 22),
           const Text('Language', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           const SizedBox(height: 10),
-          _card([
-            RadioGroup<String>(
-              groupValue: language,
-              onChanged: (value) {
-                if (value != null) {
-                  _saveLanguage(value);
-                }
-              },
-              child: const Column(
-                children: [
-                  RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('English'),
-                    value: 'English',
-                  ),
-                  RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('Urdu'),
-                    value: 'Urdu',
-                  ),
-                ],
-              ),
+          _card(const [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: AppIcon(AppIcons.infoOutline, color: AppColors.primary),
+              title: Text('English'),
+              subtitle: Text('StayNest is available in English. Urdu is planned for a later update.'),
             ),
           ]),
           const SizedBox(height: 22),
@@ -122,7 +95,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               leading: AppIcon(AppIcons.lockOutlineRounded, color: AppColors.primary),
               title: Text('Your profile data'),
-              subtitle: Text('Profile information is stored locally on this device in the current demo.'),
+              subtitle: Text('Your profile, bookings and saved hostels are stored on this phone only.'),
             ),
           ]),
         ],

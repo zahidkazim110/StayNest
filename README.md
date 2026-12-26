@@ -8,7 +8,7 @@ StayNest is a Flutter student-accommodation discovery and hostel-management app.
 - Browse hostel listings in the discovery experience.
 - Filter by city, monthly budget, room type and facilities.
 - Open hostel details, review facilities and view owner-provided contact/location details.
-- Select a room type and continue through the demo booking flow.
+- Select a room type, send a booking request and follow it in My Bookings (pending, confirmed, declined, cancelled).
 - Save favourites and recently viewed hostels.
 
 ### Hostel owners
@@ -36,7 +36,7 @@ Owners can also paste a Google Maps share link if they do not want to grant GPS 
 
 Owner hostel listings, room records and owner profile fields are currently stored locally with SharedPreferences. This is suitable for UI development and single-device testing; it does **not** publish a listing to other users or synchronize across devices.
 
-The discovery screen can read owner-created listings stored on the same device. A production deployment still needs the StayNest API/database, authenticated owner-to-listing ownership, cloud image storage, live booking requests and server-side availability updates. Booking requests and analytics remain demo experiences until those services are connected.
+The discovery screen can read owner-created listings stored on the same device. A production deployment still needs the StayNest API/database, authenticated owner-to-listing ownership, cloud image storage, live booking requests and server-side availability updates. Booking requests are shared between the student and owner roles on the same device only; they reach other phones once a backend is connected.
 
 Google Maps links are stored with each listing and exposed on student hostel details for copying. Native in-app map rendering/navigation still requires the Google Maps platform configuration and API key.
 
@@ -92,3 +92,13 @@ Before public distribution, replace the template Android application ID `com.exa
 ### Current functional scope
 
 This build remains a local-first demonstration. Listings, profiles, favourites and bookings are stored on the device. Payment choices are demonstrative only; the app does not collect or transfer real money. A production service still requires backend APIs, authentication, cloud synchronization, verified listing ownership, live booking workflows and payment-provider integration.
+
+## What is new in 1.3.0
+
+- 60 bundled hostels (Islamabad and Rawalpindi) with rooms, phone numbers, Google Maps links and student reviews, in `assets/data/`.
+- Discovery rewritten: search, city, sort, budget, room type, facilities and free-bed filters; favourites on every card.
+- Booking lifecycle: Pending, Confirmed, Declined, Cancelled. Owners approve or decline requests; approving takes a bed out of the listing and cancelling returns it.
+- My Bookings: call the hostel, open directions, cancel a booking.
+- Hostel details: Call and Open in Google Maps buttons (uses `url_launcher`), owner photos.
+- Notification centre built from the student's real bookings; settings toggles now change the app.
+

@@ -57,9 +57,10 @@ class _BookingTimelineScreenState extends State<BookingTimelineScreen> {
   }
 
   Widget _timelineCard(BookingRecord booking) {
-    final status = booking.status.toLowerCase();
-    final isComplete = status.contains('confirm') || status.contains('paid') || status.contains('complete');
-    final isRejected = status.contains('reject') || status.contains('cancel');
+    final status = booking.normalizedStatus;
+    final isComplete = status == BookingStatus.confirmed;
+    final isRejected =
+        status == BookingStatus.declined || status == BookingStatus.cancelled;
     final steps = ['Booking created', 'Owner review', 'Booking decision', 'Check-in'];
     final activeStep = isRejected ? 2 : isComplete ? 3 : 1;
 
@@ -72,7 +73,7 @@ class _BookingTimelineScreenState extends State<BookingTimelineScreen> {
         const SizedBox(height: 5),
         Text('${booking.roomType} • ${booking.area}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         const SizedBox(height: 8),
-        Text('Current status: ${booking.status}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isRejected ? AppColors.error : AppColors.primary)),
+        Text('Current status: ${booking.normalizedStatus}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isRejected ? AppColors.error : AppColors.primary)),
         const Divider(height: 24),
         ...List.generate(steps.length, (index) {
           final reached = index <= activeStep;
@@ -88,7 +89,7 @@ class _BookingTimelineScreenState extends State<BookingTimelineScreen> {
         }),
         const SizedBox(height: 8),
         Text('Check-in date: ${booking.checkInDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        Text('Demo timeline based on locally saved booking status.', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        Text('Reference ${booking.reference}. The status changes when the hostel responds or you cancel.', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
       ]),
     );
   }

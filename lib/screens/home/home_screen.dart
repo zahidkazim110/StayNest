@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../components/cards/hostel_card.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
-import '../../models/owner_hostel.dart';
+import '../../models/hostel_catalog.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
 import '../ai_recommendation/ai_recommendation_screen.dart';
 import '../discovery/discovery_screen.dart';
@@ -27,98 +28,37 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedRoom = 'All';
   final searchController = TextEditingController();
 
-  final List<Hostel> hostels = [
-    Hostel(
-      name: 'University Living Hostel',
-      area: 'H-13, Islamabad',
-      monthlyRent: 18000,
-      distanceKm: 1.2,
-      rating: 4.8,
-      roomTypes: {'Single', 'Double', 'Shared'},
-      facilities: {'Wi-Fi', 'Laundry'},
-    ),
-    Hostel(
-      name: 'Student Comfort Residence',
-      area: 'G-10, Islamabad',
-      monthlyRent: 15000,
-      distanceKm: 2.5,
-      rating: 4.6,
-      roomTypes: {'Double', 'Shared'},
-      facilities: {'Wi-Fi', 'Mess'},
-    ),
-    Hostel(
-      name: 'Campus View Hostel',
-      area: 'Satellite Town, Rawalpindi',
-      monthlyRent: 12000,
-      distanceKm: 3.0,
-      rating: 4.7,
-      roomTypes: {'Single', 'Shared'},
-      facilities: {'Wi-Fi', 'AC'},
-    ),
-  ];
+  /// How many hostels the home page lists before "Explore all".
+  static const int _featuredCount = 6;
+
+  List<Hostel> hostels = [];
 
   @override
   void initState() {
     super.initState();
-    _loadOwnerListings();
+    _loadHostels();
+    _loadSettings();
   }
 
-  Future<void> _loadOwnerListings() async {
-    final listings = await OwnerHostelStorage.getHostels();
+  /// Home shortcuts can be switched off from Profile > Settings.
+  bool showTools = true;
+
+  Future<void> _loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool('staynest_setting_tips') ?? true;
     if (!mounted) return;
+    setState(() => showTools = enabled);
+  }
 
-    final converted = <Hostel>[];
-    for (final listing in listings) {
-      if (listing.rooms.isEmpty) continue;
-
-      final rent = listing.rooms
-          .map((room) => room.monthlyRent)
-          .reduce((a, b) => a < b ? a : b);
-      final roomTypes = listing.rooms.map((room) => room.roomType).toSet();
-      final roomPrices = <String, int>{};
-      for (final room in listing.rooms) {
-        final current = roomPrices[room.roomType];
-        if (current == null || room.monthlyRent < current) {
-          roomPrices[room.roomType] = room.monthlyRent;
-        }
-      }
-
-      converted.add(
-        Hostel(
-          name: listing.name,
-          area: '${listing.address}, ${listing.city}',
-          monthlyRent: rent,
-          distanceKm: 0,
-          rating: 0,
-          roomTypes: roomTypes,
-          facilities: {
-            ...listing.facilities,
-            ...listing.rooms.expand((room) => room.facilities),
-          },
-          googleMapsUrl: listing.googleMapsUrl,
-          contactPhone: listing.contactPhone,
-          description: listing.description,
-          availableBeds: listing.rooms.fold<int>(
-            0,
-            (total, room) => total + room.availableBeds,
-          ),
-          isOwnerListing: true,
-          roomPrices: roomPrices,
-          roomAvailability: {
-            for (final type in roomTypes)
-              type: listing.rooms
-                  .where((room) => room.roomType == type)
-                  .fold<int>(0, (total, room) => total + room.availableBeds),
-          },
-        ),
-      );
-    }
-
+  Future<void> _loadHostels() async {
+    final loaded = await HostelCatalog.load();
     if (!mounted) return;
-    setState(() {
-      hostels.removeWhere((hostel) => hostel.isOwnerListing);
-      hostels.addAll(converted);
-    });
+    setState(() => hostels = loaded);
+  }
+
+  double _score(Hostel hostel) {
+    final base = hostel.rating > 0 ? hostel.rating : 4.0;
+    return base - 0.08 * hostel.distanceKm;
   }
 
   List<Hostel> get filteredHostels {
@@ -134,8 +74,12 @@ class _HomeScreenState extends State<HomeScreen> {
           hostel.name.toLowerCase().contains(query) ||
           hostel.area.toLowerCase().contains(query);
       return cityMatch && roomMatch && searchMatch;
-    }).toList();
+    }).toList()
+      ..sort((a, b) => _score(b).compareTo(_score(a)));
   }
+
+  List<Hostel> get featuredHostels =>
+      filteredHostels.take(_featuredCount).toList();
 
   void openDiscovery() {
     Navigator.push(
@@ -184,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final results = filteredHostels;
+    final results = featuredHostels;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -222,12 +166,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: _roomSection(),
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 27, 20, 0),
-                child: _toolsSection(),
+            if (showTools)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 27, 20, 0),
+                  child: _toolsSection(),
+                ),
               ),
-            ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 28, 20, 15),
@@ -253,13 +198,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       price: 'PKR ${_formatPrice(hostel.monthlyRent)} / mo',
                       rating: hostel.rating,
                       imageUrl: '',
-                      onTap: () {
-                        Navigator.push(
+                      imagePath: hostel.imagePaths.isEmpty
+                          ? null
+                          : hostel.imagePaths.first,
+                      distanceKm: hostel.distanceKm,
+                      availableBeds: hostel.availableBeds,
+                      onTap: () async {
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => HostelDetailsScreen(hostel: hostel),
                           ),
                         );
+                        if (mounted) _loadHostels();
                       },
                     );
                   }, childCount: results.length),
@@ -342,10 +293,13 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(width: 8),
         _headerAction(
           icon: AppIcons.personOutlineRounded,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const StudentProfileScreen()),
-          ),
+          onTap: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StudentProfileScreen()),
+            );
+            if (mounted) _loadSettings();
+          },
         ),
       ],
     );

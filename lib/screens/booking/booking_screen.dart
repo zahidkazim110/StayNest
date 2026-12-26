@@ -2,6 +2,7 @@
 
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
+import '../../models/profile_storage.dart';
 import '../payment/payment_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
@@ -26,6 +27,28 @@ class _BookingScreenState extends State<BookingScreen> {
   final _phoneController = TextEditingController();
 
   DateTime? checkInDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _prefillFromProfile();
+  }
+
+  /// Fills the form from the saved student profile so it is not typed twice.
+  Future<void> _prefillFromProfile() async {
+    try {
+      final profile = await ProfileStorage.getProfile();
+      if (!mounted || profile == null) return;
+      if (_nameController.text.isEmpty) {
+        _nameController.text = profile.fullName;
+      }
+      if (_phoneController.text.isEmpty) {
+        _phoneController.text = profile.phoneNumber;
+      }
+    } catch (_) {
+      // The form simply stays empty if the profile cannot be read.
+    }
+  }
 
   @override
   void dispose() {
