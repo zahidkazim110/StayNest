@@ -193,15 +193,9 @@ const testSizes = <String, Size>{
   'tablet landscape 1280x800': Size(1280, 800),
 };
 
-/// The app theme with the family spelled out on every text style, because in
-/// tests a style without a family would not use the Roboto loaded above.
-ThemeData testTheme() {
-  final base = AppTheme.lightTheme;
-  return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Roboto'),
-  );
-}
+/// The real app theme: it bundles its own font, so tests and screenshots
+/// show the same typography as the phone.
+ThemeData testTheme() => AppTheme.lightTheme;
 
 Widget testApp(Widget home) => MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -225,23 +219,29 @@ Future<void> settle(WidgetTester tester) async {
 
 /// Tests draw text with a square placeholder font that is about twice as wide
 /// as real text, which would report overflows that never happen on a phone.
-/// Loading the real Roboto (what the app uses on Android) gives true widths.
+/// Loading the bundled fonts (text and icons) gives true widths and glyphs.
 Future<void> loadAppFonts() async {
-  final loader = FontLoader('Roboto');
-  for (final name in const [
-    'Regular',
-    'Medium',
-    'SemiBold',
-    'Bold',
-    'ExtraBold',
-  ]) {
-    final bytes = File('test/fonts/Roboto-$name.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  Future<void> load(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final path in files) {
+      final bytes = File(path).readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await loader.load();
   }
-  await loader.load();
+
+  const jakarta = 'assets/fonts/jakarta/PlusJakartaSans_';
+  await load('PlusJakartaSans', [
+    '${jakarta}400Regular.ttf',
+    '${jakarta}500Medium.ttf',
+    '${jakarta}600SemiBold.ttf',
+    '${jakarta}700Bold.ttf',
+    '${jakarta}800ExtraBold.ttf',
+  ]);
+  await load('PhosphorRegular', ['assets/fonts/Phosphor.ttf']);
+  await load('PhosphorFill', ['assets/fonts/Phosphor-Fill.ttf']);
+  await load('PhosphorBold', ['assets/fonts/Phosphor-Bold.ttf']);
 }
-
-
 
 /// Mocks the platform side of flutter_secure_storage (absent in tests).
 void mockSecureStorage() {

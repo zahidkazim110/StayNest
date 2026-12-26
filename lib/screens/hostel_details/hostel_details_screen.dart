@@ -14,7 +14,10 @@ import '../../components/app_icon.dart';
 class HostelDetailsScreen extends StatelessWidget {
   final Hostel hostel;
 
-  const HostelDetailsScreen({super.key, required this.hostel});
+  /// Tag of the card picture this screen grows out of (shared-element motion).
+  final Object? heroTag;
+
+  const HostelDetailsScreen({super.key, required this.hostel, this.heroTag});
 
   String get formattedRent {
     final value = hostel.monthlyRent.toString().replaceAllMapped(
@@ -31,26 +34,55 @@ class HostelDetailsScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 270,
+            expandedHeight: 300,
             pinned: true,
-            backgroundColor: AppColors.surface,
+            backgroundColor: AppColors.background,
+            surfaceTintColor: Colors.transparent,
             foregroundColor: AppColors.textPrimary,
             elevation: 0,
-            title: const Text(
-              'Hostel Details',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            leading: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Material(
+                color: Colors.white.withValues(alpha: 0.94),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Back',
+                  onPressed: () => Navigator.maybePop(context),
+                  icon: const AppIcon(
+                    AppIcons.arrowBackRounded,
+                    color: AppColors.textPrimary,
+                    size: 22,
+                  ),
+                ),
+              ),
             ),
-            actions: [FavoriteButton(hostel: hostel)],
-            flexibleSpace: FlexibleSpaceBar(background: _heroImage()),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: FavoriteButton(hostel: hostel),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              collapseMode: CollapseMode.parallax,
+              background: _Gallery(hostel: hostel, heroTag: heroTag),
+            ),
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(24),
+              child: Container(
+                height: 24,
+                decoration: const BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28),
+                  ),
+                ),
+              ),
+            ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                if (hostel.imagePaths.isNotEmpty) ...[
-                  _photoStrip(),
-                  const SizedBox(height: 20),
-                ],
                 _titleSection(),
                 const SizedBox(height: 24),
                 _priceSection(),
@@ -106,114 +138,6 @@ class HostelDetailsScreen extends StatelessWidget {
         ],
       ),
       bottomNavigationBar: _bookingBar(context),
-    );
-  }
-
-  Widget _photoStrip() {
-    return SizedBox(
-      height: 190,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: hostel.imagePaths.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
-        itemBuilder: (context, index) => ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.file(
-            File(hostel.imagePaths[index]),
-            width: 280,
-            height: 190,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Container(
-              width: 280,
-              height: 190,
-              color: AppColors.primaryLight,
-              alignment: Alignment.center,
-              child: const AppIcon(AppIcons.apartmentRounded, size: 48),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _heroImage() {
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF087F75), Color(0xFF172B2A)],
-        ),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            right: -30,
-            top: 20,
-            child: AppIcon(
-              AppIcons.locationCityRounded,
-              size: 230,
-              color: Colors.white.withValues(alpha: 0.08),
-            ),
-          ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const AppIcon(
-                AppIcons.apartmentRounded,
-                size: 85,
-                color: Colors.white,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                hostel.name,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'Student Accommodation',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
-              ),
-            ],
-          ),
-          Positioned(
-            bottom: 18,
-            right: 18,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Row(
-                children: [
-                  AppIcon(
-                    AppIcons.photoLibraryOutlined,
-                    color: AppColors.primary,
-                    size: 17,
-                  ),
-                  SizedBox(width: 6),
-                  Text(
-                    'Property preview',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -577,6 +501,146 @@ class HostelDetailsScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Swipeable pictures at the top of the details screen with dots below.
+class _Gallery extends StatefulWidget {
+  final Hostel hostel;
+  final Object? heroTag;
+
+  const _Gallery({required this.hostel, this.heroTag});
+
+  @override
+  State<_Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<_Gallery> {
+  final PageController _controller = PageController();
+  double _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      final value = _controller.page ?? 0;
+      if (value != _page) setState(() => _page = value);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  List<Widget> _slides() {
+    final hostel = widget.hostel;
+    final slides = <Widget>[];
+    for (final path in hostel.imagePaths) {
+      slides.add(Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _placeholder(),
+      ));
+    }
+    final assets = [
+      if (hostel.coverAsset != null) hostel.coverAsset!,
+      ...hostel.galleryAssets,
+    ];
+    for (final path in assets) {
+      slides.add(Image.asset(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _placeholder(),
+      ));
+    }
+    if (slides.isEmpty) slides.add(_placeholder());
+    return slides;
+  }
+
+  Widget _placeholder() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFD7EEE8), Color(0xFF7FBFB0)],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: const AppIcon(
+        AppIcons.apartmentRounded,
+        size: 72,
+        color: AppColors.primary,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slides = _slides();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PageView.builder(
+          controller: _controller,
+          itemCount: slides.length,
+          itemBuilder: (context, index) {
+            // The picture slides a little slower than the page: parallax.
+            final delta = (index - _page).clamp(-1.0, 1.0);
+            Widget slide = Transform.translate(
+              offset: Offset(delta * -28, 0),
+              child: Transform.scale(scale: 1.12, child: slides[index]),
+            );
+            if (index == 0 && widget.heroTag != null) {
+              slide = Hero(tag: widget.heroTag!, child: slide);
+            }
+            return ClipRect(child: slide);
+          },
+        ),
+        const Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x40000000), Color(0x00000000), Color(0x33000000)],
+                  stops: [0, 0.35, 1],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (slides.length > 1)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 38,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < slides.length; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    height: 6,
+                    width: (_page.round() == i) ? 20 : 6,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(
+                        alpha: _page.round() == i ? 1 : 0.55,
+                      ),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
