@@ -357,8 +357,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         height: 56,
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'Already a member?',
@@ -406,11 +407,14 @@ class _SignupScreenState extends State<SignupScreen> {
                         size: 15,
                       ),
                       SizedBox(width: 6),
-                      Text(
-                        'Quick and simple account setup',
-                        style: TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 12,
+                      Flexible(
+                        child: Text(
+                          'Quick and simple account setup',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],

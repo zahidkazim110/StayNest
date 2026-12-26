@@ -170,7 +170,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                             children: [
                               SizedBox(
                                 height: (MediaQuery.sizeOf(context).height * 0.4)
-                                    .clamp(260.0, 335.0),
+                                    .clamp(300.0, 335.0),
                                 child: _TutorialArtwork(
                                   page: index,
                                   color: data.color,
@@ -650,7 +650,14 @@ class _TutorialArtwork extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // A phone screen shows only part of a long list; clip it instead of
+      // overflowing when the system font is large.
+      child: ClipRect(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: child,
+        ),
+      ),
     );
   }
 

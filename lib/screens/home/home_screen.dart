@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../components/cards/hostel_card.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../models/hostel.dart';
 import '../../models/hostel_catalog.dart';
 import '../ai_assistant/ai_assistant_screen.dart';
@@ -190,7 +191,11 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
+                  delegate: adaptiveRows(
+                    columns: context.cardColumns,
+                    itemCount: results.length,
+                    gap: 16,
+                    itemBuilder: (context, index) {
                     final hostel = results[index];
                     return HostelCard(
                       name: hostel.name,
@@ -213,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (mounted) _loadHostels();
                       },
                     );
-                  }, childCount: results.length),
+                  }),
                 ),
               ),
             SliverToBoxAdapter(
@@ -432,19 +437,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Explore hostels',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Explore hostels',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 7),
-                      AppIcon(AppIcons.arrowForwardRounded, size: 16),
-                    ],
+                        SizedBox(width: 7),
+                        AppIcon(AppIcons.arrowForwardRounded, size: 16),
+                      ],
+                    ),
                   ),
                 ),
               ),

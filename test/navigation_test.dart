@@ -4,8 +4,10 @@ import 'package:staynest/screens/authentication/role_selection_screen.dart';
 
 void main() {
   Future<void> settle(WidgetTester tester) async {
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
+    // Page transitions on current Flutter take up to about a second.
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
   }
 
   testWidgets('Sign In back button returns to role selection', (tester) async {

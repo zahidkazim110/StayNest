@@ -1,6 +1,9 @@
 name: Android APK
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - feature/play-store-polish
@@ -55,6 +58,9 @@ jobs:
       # Errors and warnings still fail the build; infos are shown but not fatal.
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
 
       - name: Configure Android signing
         shell: bash
