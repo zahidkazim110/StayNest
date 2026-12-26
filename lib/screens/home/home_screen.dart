@@ -12,6 +12,8 @@ import '../hostel_details/hostel_details_screen.dart';
 import '../notifications/notification_center_screen.dart';
 import '../profile/student_profile_screen.dart';
 import '../saved_hostels/saved_hostels_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -296,8 +298,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.home_work_rounded,
+          child: const AppIcon(
+            AppIcons.homeWorkRounded,
             color: Colors.white,
             size: 24,
           ),
@@ -320,7 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 'Your student living partner',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -329,7 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         _headerAction(
-          icon: Icons.notifications_none_rounded,
+          icon: AppIcons.notificationsNoneRounded,
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -339,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(width: 8),
         _headerAction(
-          icon: Icons.person_outline_rounded,
+          icon: AppIcons.personOutlineRounded,
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const StudentProfileScreen()),
@@ -366,7 +368,7 @@ class _HomeScreenState extends State<HomeScreen> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
-          child: Icon(icon, color: AppColors.textPrimary, size: 21),
+          child: AppIcon(icon, color: AppColors.textPrimary, size: 21),
         ),
       ),
     );
@@ -411,8 +413,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Positioned(
             right: 8,
             bottom: -24,
-            child: Icon(
-              Icons.apartment_rounded,
+            child: AppIcon(
+              AppIcons.apartmentRounded,
               size: 118,
               color: Colors.white.withValues(alpha: 0.10),
             ),
@@ -436,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'STUDENT LIVING, SIMPLIFIED',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: 1.1,
                     fontWeight: FontWeight.w800,
                   ),
@@ -487,7 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       SizedBox(width: 7),
-                      Icon(Icons.arrow_forward_rounded, size: 16),
+                      AppIcon(AppIcons.arrowForwardRounded, size: 16),
                     ],
                   ),
                 ),
@@ -516,7 +518,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, color: AppColors.primary, size: 23),
+          const AppIcon(AppIcons.searchRounded, color: AppColors.primary, size: 23),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -540,7 +542,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const SizedBox(
                 height: 42,
                 width: 42,
-                child: Icon(Icons.tune_rounded, color: AppColors.primary),
+                child: AppIcon(AppIcons.tuneRounded, color: AppColors.primary),
               ),
             ),
           ),
@@ -586,8 +588,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.location_on_outlined,
+                AppIcon(
+                  AppIcons.locationOnOutlined,
                   size: 17,
                   color: selected ? Colors.white : AppColors.textSecondary,
                 ),
@@ -610,10 +612,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _roomSection() {
     const categories = [
-      ('All', Icons.grid_view_rounded),
-      ('Single', Icons.person_outline_rounded),
-      ('Double', Icons.people_outline_rounded),
-      ('Shared', Icons.groups_2_outlined),
+      ('All', AppIcons.gridViewRounded),
+      ('Single', AppIcons.personOutlineRounded),
+      ('Double', AppIcons.peopleOutlineRounded),
+      ('Shared', AppIcons.groups2Outlined),
     ];
 
     return Column(
@@ -646,13 +648,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Column(
                         children: [
-                          Icon(category.$2, color: AppColors.primary, size: 21),
+                          AppIcon(category.$2, color: AppColors.primary, size: 21),
                           const SizedBox(height: 7),
                           Text(
                             category.$1,
                             style: const TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -682,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: _toolCard(
-                icon: Icons.auto_awesome_rounded,
+                icon: AppIcons.autoAwesomeRounded,
                 title: 'AI picks',
                 subtitle: 'Personalised matches',
                 onTap: openAiRecommendations,
@@ -693,7 +695,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 11),
             Expanded(
               child: _toolCard(
-                icon: Icons.favorite_rounded,
+                icon: AppIcons.favoriteRounded,
                 title: 'Saved',
                 subtitle: 'Your shortlist',
                 onTap: openSavedHostels,
@@ -708,7 +710,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: _toolCard(
-                icon: Icons.chat_bubble_outline_rounded,
+                icon: AppIcons.chatBubbleOutlineRounded,
                 title: 'AI assistant',
                 subtitle: 'Ask a question',
                 onTap: openAiAssistant,
@@ -719,7 +721,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 11),
             Expanded(
               child: _toolCard(
-                icon: Icons.compare_arrows_rounded,
+                icon: AppIcons.compareArrowsRounded,
                 title: 'Compare',
                 subtitle: 'Check your options',
                 onTap: openComparison,
@@ -762,7 +764,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: tint,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, color: accent, size: 20),
+                child: AppIcon(icon, color: accent, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -786,7 +788,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 9,
+                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -827,7 +829,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle,
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -846,7 +848,7 @@ class _HomeScreenState extends State<HomeScreen> {
               trailing,
               style: const TextStyle(
                 color: AppColors.primary,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -868,8 +870,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: const Column(
           children: [
-            Icon(
-              Icons.search_off_rounded,
+            AppIcon(
+              AppIcons.searchOffRounded,
               color: AppColors.textMuted,
               size: 38,
             ),
@@ -914,8 +916,8 @@ class _HomeScreenState extends State<HomeScreen> {
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
-              Icons.travel_explore_rounded,
+            child: const AppIcon(
+              AppIcons.travelExploreRounded,
               color: AppColors.primary,
             ),
           ),
@@ -937,7 +939,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'See more available hostel options.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 10,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -949,7 +951,7 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+            icon: const AppIcon(AppIcons.arrowForwardRounded, size: 18),
           ),
         ],
       ),

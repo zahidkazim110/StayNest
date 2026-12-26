@@ -1,13 +1,14 @@
 ﻿import 'package:flutter/material.dart';
-import '../authentication/login_screen.dart';
+import '../authentication/logout_dialog.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/profile_storage.dart';
 import '../../models/student_profile.dart';
-import '../../models/user_role.dart';
 import '../booking/my_bookings_screen.dart';
 import 'profile_settings_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class StudentProfileScreen extends StatefulWidget {
   const StudentProfileScreen({super.key});
@@ -142,8 +143,8 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     child: CircleAvatar(
                       radius: 43,
                       backgroundColor: AppColors.primaryLight,
-                      child: const Icon(
-                        Icons.person_rounded,
+                      child: const AppIcon(
+                        AppIcons.personRounded,
                         size: 48,
                         color: AppColors.primary,
                       ),
@@ -168,7 +169,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     textCapitalization: TextCapitalization.words,
                     decoration: _decoration(
                       'Enter your full name',
-                      Icons.person_outline,
+                      AppIcons.personOutline,
                     ),
                     validator: (value) {
                       if (value == null || value.trim().length < 3) {
@@ -185,7 +186,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: _decoration(
                       'Enter your email',
-                      Icons.email_outlined,
+                      AppIcons.emailOutlined,
                     ),
                     validator: (value) {
                       if (value == null ||
@@ -204,7 +205,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     keyboardType: TextInputType.phone,
                     decoration: _decoration(
                       'Enter your phone number',
-                      Icons.phone_outlined,
+                      AppIcons.phoneOutlined,
                     ),
                     validator: (value) {
                       final digits =
@@ -218,11 +219,11 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                   const SizedBox(height: 18),
 
                   _label('Occupation'),
-                  DropdownButtonFormField<String>(
+                  DropdownButtonFormField<String>(icon: const AppIcon(AppIcons.dropdown),
                     initialValue: _occupation,
                     decoration: _decoration(
                       'Select occupation',
-                      Icons.work_outline,
+                      AppIcons.workOutline,
                     ),
                     items: const [
                       DropdownMenuItem(
@@ -252,7 +253,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                       textCapitalization: TextCapitalization.words,
                       decoration: _decoration(
                         'Enter your university name',
-                        Icons.school_outlined,
+                        AppIcons.schoolOutlined,
                       ),
                       validator: (value) {
                         if (_occupation == 'Student' &&
@@ -276,7 +277,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     ],
                     decoration: _decoration(
                       'Enter 13-digit CNIC without dashes',
-                      Icons.credit_card_outlined,
+                      AppIcons.creditCardOutlined,
                     ).copyWith(counterText: ''),
                     validator: (value) {
                       if (value == null ||
@@ -302,7 +303,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Icon(Icons.save_outlined),
+                          : const AppIcon(AppIcons.saveOutlined),
                       label: Text(
                         _isSaving ? 'Saving...' : 'Save Profile',
                       ),
@@ -327,7 +328,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.calendar_month_outlined),
+                    icon: const AppIcon(AppIcons.calendarMonthOutlined),
                     label: const Text('My Bookings'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -348,7 +349,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                         builder: (_) => const ProfileSettingsScreen(),
                       ),
                     ),
-                    icon: const Icon(Icons.settings_outlined),
+                    icon: const AppIcon(AppIcons.settingsOutlined),
                     label: const Text('Profile Settings'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -364,7 +365,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
 
                   OutlinedButton.icon(
                     onPressed: _showHelpSupport,
-                    icon: const Icon(Icons.support_agent_rounded),
+                    icon: const AppIcon(AppIcons.supportAgentRounded),
                     label: const Text('Help & Support'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -380,7 +381,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
 
                   OutlinedButton.icon(
                     onPressed: _showAbout,
-                    icon: const Icon(Icons.info_outline_rounded),
+                    icon: const AppIcon(AppIcons.infoOutlineRounded),
                     label: const Text('About StayNest'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -396,7 +397,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
 
                   OutlinedButton.icon(
                     onPressed: _confirmLogout,
-                    icon: const Icon(Icons.logout_rounded),
+                    icon: const AppIcon(AppIcons.logoutRounded),
                     label: const Text('Logout'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.red,
@@ -439,8 +440,8 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
       context: context,
       applicationName: 'StayNest',
       applicationVersion: '1.0.0',
-      applicationIcon: const Icon(
-        Icons.home_work_rounded,
+      applicationIcon: const AppIcon(
+        AppIcons.homeWorkRounded,
         color: AppColors.primary,
         size: 40,
       ),
@@ -456,42 +457,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     );
   }
 
-  Future<void> _confirmLogout() async {
-    final shouldLogout = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text(
-          'Are you sure you want to logout from StayNest?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(
-              'Logout',
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (shouldLogout != true || !mounted) return;
-
-    // Demo logout: return to the first screen without deleting
-    // locally saved profile information or booking history.
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(selectedRole: UserRole.student),
-      ),
-      (route) => false,
-    );
-  }
+  Future<void> _confirmLogout() => confirmAndLogout(context);
 
   Widget _label(String text) {
     return Padding(
@@ -510,7 +476,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   InputDecoration _decoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(icon, color: AppColors.textMuted),
+      prefixIcon: AppIcon(icon, color: AppColors.textMuted),
       filled: true,
       fillColor: AppColors.surface,
       border: OutlineInputBorder(

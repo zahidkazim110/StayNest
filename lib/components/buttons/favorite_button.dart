@@ -2,6 +2,8 @@
 
 import '../../models/hostel.dart';
 import '../../models/hostel_activity_storage.dart';
+import '../../core/theme/app_icons.dart';
+import '../app_icon.dart';
 
 class FavoriteButton extends StatefulWidget {
   final Hostel hostel;
@@ -78,8 +80,8 @@ class _FavoriteButtonState extends State<FavoriteButton> {
       child: IconButton(
         onPressed: _toggle,
         tooltip: _isFavorite ? 'Remove Favorite' : 'Add Favorite',
-        icon: Icon(
-          _isFavorite ? Icons.favorite : Icons.favorite_border,
+        icon: AppIcon(
+          _isFavorite ? AppIcons.favorite : AppIcons.favoriteBorder,
           color: _isFavorite ? Colors.red : Colors.black54,
           size: widget.size,
         ),

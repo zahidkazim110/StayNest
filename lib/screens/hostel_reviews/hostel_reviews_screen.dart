@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
+import '../../models/profile_storage.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class HostelReviewsScreen extends StatefulWidget {
   final Hostel hostel;
@@ -38,13 +43,7 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
   Future<void> _loadReviews() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getStringList(_storageKey) ?? [];
-    final loaded = raw.map((entry) {
-      final parts = entry.split('|');
-      return _LocalReview(
-        rating: int.tryParse(parts.first) ?? 5,
-        comment: parts.length > 1 ? parts.sublist(1).join('|') : '',
-      );
-    }).toList();
+    final loaded = raw.map(_LocalReview.decode).toList();
     if (!mounted) return;
     setState(() {
       reviews = loaded;
@@ -58,9 +57,16 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please write a short review first.')));
       return;
     }
-    final updated = [_LocalReview(rating: selectedRating, comment: comment), ...reviews];
+    final profile = await ProfileStorage.getProfile();
+    final name = profile?.fullName.trim() ?? '';
+    final review = _LocalReview(
+      rating: selectedRating,
+      comment: comment,
+      author: name.isEmpty ? _LocalReview.defaultAuthor : name,
+    );
+    final updated = [review, ...reviews];
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_storageKey, updated.map((item) => '${item.rating}|${item.comment}').toList());
+    await prefs.setStringList(_storageKey, updated.map((item) => item.encode()).toList());
     if (!mounted) return;
     setState(() {
       reviews = updated;
@@ -88,11 +94,11 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                     Text(widget.hostel.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     const SizedBox(height: 8),
                     Row(children: [
-                      const Icon(Icons.star_rounded, color: AppColors.gold),
+                      const AppIcon(AppIcons.starRounded, color: AppColors.gold),
                       const SizedBox(width: 5),
                       Text(average == null ? 'No local reviews yet' : '${average.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                       const Spacer(),
-                      Text('${reviews.length} review(s)', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      Text('${reviews.length} review(s)', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ]),
                   ]),
                 ),
@@ -106,9 +112,10 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                     const Text('Your rating', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     const SizedBox(height: 5),
                     Row(children: List.generate(5, (index) => IconButton(
+                      tooltip: 'Rate ${index + 1} out of 5',
                       visualDensity: VisualDensity.compact,
                       onPressed: () => setState(() => selectedRating = index + 1),
-                      icon: Icon(index < selectedRating ? Icons.star_rounded : Icons.star_outline_rounded, color: AppColors.gold, size: 29),
+                      icon: AppIcon(index < selectedRating ? AppIcons.starRounded : AppIcons.starOutlineRounded, color: AppColors.gold, size: 29),
                     ))),
                     TextField(
                       controller: commentController,
@@ -118,7 +125,7 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                       decoration: InputDecoration(hintText: 'Share your experience...', filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border))),
                     ),
                     const SizedBox(height: 8),
-                    SizedBox(width: double.infinity, child: ElevatedButton.icon(onPressed: _submitReview, icon: const Icon(Icons.rate_review_outlined), label: const Text('Submit review'))),
+                    SizedBox(width: double.infinity, child: ElevatedButton.icon(onPressed: _submitReview, icon: const AppIcon(AppIcons.rateReviewOutlined), label: const Text('Submit review'))),
                   ]),
                 ),
                 const SizedBox(height: 20),
@@ -133,17 +140,17 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        const CircleAvatar(radius: 15, backgroundColor: AppColors.primaryLight, child: Icon(Icons.person, size: 17, color: AppColors.primary)),
+                        const CircleAvatar(radius: 15, backgroundColor: AppColors.primaryLight, child: AppIcon(AppIcons.person, size: 17, color: AppColors.primary)),
                         const SizedBox(width: 9),
-                        const Expanded(child: Text('StayNest student', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
-                        ...List.generate(review.rating, (_) => const Icon(Icons.star_rounded, size: 14, color: AppColors.gold)),
+                        Expanded(child: Text(review.author, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
+                        ...List.generate(review.rating, (_) => const AppIcon(AppIcons.starRounded, size: 14, color: AppColors.gold)),
                       ]),
                       const SizedBox(height: 10),
                       Text(review.comment, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textSecondary)),
                     ]),
                   )),
                 const SizedBox(height: 8),
-                const Text('Reviews are local demo content and are not shared with hostel owners or other users.', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
+                const Text('Reviews are local demo content and are not shared with hostel owners or other users.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
     );
@@ -151,7 +158,43 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
 }
 
 class _LocalReview {
+  static const String defaultAuthor = 'StayNest student';
+
   final int rating;
   final String comment;
-  const _LocalReview({required this.rating, required this.comment});
+  final String author;
+
+  const _LocalReview({
+    required this.rating,
+    required this.comment,
+    this.author = defaultAuthor,
+  });
+
+  String encode() => jsonEncode({
+        'rating': rating,
+        'comment': comment,
+        'author': author,
+      });
+
+  /// Reads the current JSON format and the older "rating|comment" format.
+  static _LocalReview decode(String entry) {
+    if (entry.startsWith('{')) {
+      try {
+        final map = jsonDecode(entry) as Map<String, dynamic>;
+        return _LocalReview(
+          rating: (map['rating'] as num?)?.toInt() ?? 5,
+          comment: (map['comment'] as String?) ?? '',
+          author: (map['author'] as String?) ?? defaultAuthor,
+        );
+      } catch (_) {
+        // Fall through to the legacy format below.
+      }
+    }
+
+    final parts = entry.split('|');
+    return _LocalReview(
+      rating: int.tryParse(parts.first) ?? 5,
+      comment: parts.length > 1 ? parts.sublist(1).join('|') : '',
+    );
+  }
 }

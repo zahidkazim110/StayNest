@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/text_intent.dart';
 import '../../models/hostel.dart';
 import '../hostel_details/hostel_details_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class AIAssistantScreen extends StatefulWidget {
   final List<Hostel> hostels;
@@ -42,7 +45,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
     }).toList()..sort((a, b) => a.monthlyRent.compareTo(b.monthlyRent));
 
     String answer;
-    if (lower.contains('hello') || lower.contains('hi')) {
+    if (TextIntent.isGreeting(lower)) {
       answer = 'Hi! Share your budget, preferred city and room type so I can filter the available sample listings.';
     } else if (lower.contains('compare')) {
       answer = 'Open Compare Hostels from the Home screen to compare rent, location, distance, room types and facilities side by side.';
@@ -70,9 +73,9 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(14)),
             child: const Row(children: [
-              Icon(Icons.auto_awesome_rounded, color: AppColors.primary),
+              AppIcon(AppIcons.autoAwesomeRounded, color: AppColors.primary),
               SizedBox(width: 10),
-              Expanded(child: Text('Demo assistant • Uses local sample hostel data, not a live AI service.', style: TextStyle(color: AppColors.textSecondary, fontSize: 11))),
+              Expanded(child: Text('Demo assistant • Uses local sample hostel data, not a live AI service.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))),
             ]),
           ),
           Expanded(
@@ -105,7 +108,7 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
                   decoration: InputDecoration(hintText: 'Ask about hostels...', filled: true, fillColor: AppColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: const BorderSide(color: AppColors.border))),
                 )),
                 const SizedBox(width: 8),
-                IconButton.filled(onPressed: _send, icon: const Icon(Icons.send_rounded), style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white)),
+                IconButton.filled(onPressed: _send, icon: const AppIcon(AppIcons.sendRounded), style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white)),
               ]),
             ),
           ),
@@ -134,8 +137,8 @@ class _AIAssistantScreenState extends State<AIAssistantScreen> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: Text(hostel.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              subtitle: Text('PKR ${hostel.monthlyRent} • ${hostel.area}', style: const TextStyle(fontSize: 11)),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+              subtitle: Text('PKR ${hostel.monthlyRent} • ${hostel.area}', style: const TextStyle(fontSize: 12)),
+              trailing: const AppIcon(AppIcons.arrowForwardIos, size: 14),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HostelDetailsScreen(hostel: hostel))),
             )),
           ],

@@ -4,6 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
 import 'booking_timeline_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
@@ -46,7 +48,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 builder: (_) => const BookingTimelineScreen(),
               ),
             ),
-            icon: const Icon(Icons.timeline_rounded),
+            icon: const AppIcon(AppIcons.timelineRounded),
           ),
         ],
         backgroundColor: AppColors.primary,
@@ -77,8 +79,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.calendar_month_outlined,
+                    AppIcon(
+                      AppIcons.calendarMonthOutlined,
                       size: 75,
                       color: Colors.grey.shade400,
                     ),
@@ -148,7 +150,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                 booking.status,
                                 style: const TextStyle(
                                   color: Colors.deepOrange,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -156,26 +158,26 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        _detailRow(Icons.location_on_outlined, booking.area),
-                        _detailRow(Icons.bed_outlined, booking.roomType),
+                        _detailRow(AppIcons.locationOnOutlined, booking.area),
+                        _detailRow(AppIcons.bedOutlined, booking.roomType),
                         _detailRow(
-                          Icons.currency_rupee,
+                          AppIcons.currencyRupee,
                           'PKR ${booking.monthlyRent} / month',
                         ),
                         _detailRow(
-                          Icons.person_outline,
+                          AppIcons.personOutline,
                           booking.studentName,
                         ),
                         _detailRow(
-                          Icons.phone_outlined,
+                          AppIcons.phoneOutlined,
                           booking.phoneNumber,
                         ),
                         _detailRow(
-                          Icons.calendar_today_outlined,
+                          AppIcons.calendarTodayOutlined,
                           'Check-in: ${booking.checkInDate}',
                         ),
                         _detailRow(
-                          Icons.payment_outlined,
+                          AppIcons.paymentOutlined,
                           booking.paymentMethod,
                         ),
                       ],
@@ -195,7 +197,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       padding: const EdgeInsets.only(top: 10),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.primary),
+          AppIcon(icon, size: 18, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
