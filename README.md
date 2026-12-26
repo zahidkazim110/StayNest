@@ -79,6 +79,8 @@ GitHub Actions will analyze the Flutter project, build the APK, and create a pre
 
 ### Build locally
 
+The launcher icon is generated from `assets/app_icon/` (editable source: `assets/app_icon/source/make_icon.py`). After changing it, run `dart run flutter_launcher_icons` once so your local Android and iOS projects pick it up. CI does this automatically.
+
 ```powershell
 flutter pub get
 flutter analyze
