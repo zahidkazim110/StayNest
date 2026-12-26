@@ -219,17 +219,21 @@ class _ActionTile extends StatelessWidget {
     required this.onTap, this.prominent = false});
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    decoration: BoxDecoration(
-      color: prominent ? AppColors.primaryLight : Colors.white,
-      borderRadius: BorderRadius.circular(15), border: Border.all(color: AppColors.border)),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+    color: prominent ? AppColors.primaryLight : Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+      side: const BorderSide(color: AppColors.border)),
     child: ListTile(
       onTap: onTap,
       leading: AppIcon(icon, color: AppColors.primary, size: 25),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: const AppIcon(AppIcons.arrowForwardIosRounded, size: 14, color: AppColors.textSecondary),
+    ),
     ),
   );
 }

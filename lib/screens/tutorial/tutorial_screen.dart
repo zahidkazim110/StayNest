@@ -170,7 +170,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                             children: [
                               SizedBox(
                                 height: (MediaQuery.sizeOf(context).height * 0.4)
-                                    .clamp(260.0, 335.0),
+                                    .clamp(300.0, 335.0),
                                 child: _TutorialArtwork(
                                   page: index,
                                   color: data.color,
