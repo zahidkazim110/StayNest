@@ -6,6 +6,8 @@ import '../../models/hostel.dart';
 import '../../models/hostel_activity_storage.dart';
 import '../../models/owner_hostel.dart';
 import '../hostel_details/hostel_details_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 const Color mapBlue = Color(0xFF087F75);
 const Color mapNavy = Color(0xFF142927);
@@ -272,7 +274,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                         onChanged: (value) => setModalState(() => searchQuery = value),
                         decoration: InputDecoration(
                           hintText: 'Search hostel, area or facility',
-                          prefixIcon: const Icon(Icons.search_rounded, color: mapBlue),
+                          prefixIcon: const AppIcon(AppIcons.searchRounded, color: mapBlue),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -284,7 +286,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                       const SizedBox(height: 16),
                       const Text('Sort results', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: mapNavy)),
                       const SizedBox(height: 8),
-                      DropdownButtonFormField<String>(
+                      DropdownButtonFormField<String>(icon: const AppIcon(AppIcons.dropdown),
                         initialValue: sortBy,
                         decoration: InputDecoration(
                           filled: true,
@@ -476,8 +478,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
               color: mapBlue,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
-              Icons.travel_explore_rounded,
+            child: const AppIcon(
+              AppIcons.travelExploreRounded,
               color: Colors.white,
             ),
           ),
@@ -497,7 +499,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                 SizedBox(height: 3),
                 Text(
                   'Explore student accommodation',
-                  style: TextStyle(color: Colors.white60, fontSize: 11),
+                  style: TextStyle(color: Colors.white60, fontSize: 12),
                 ),
               ],
             ),
@@ -505,7 +507,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
           IconButton(
             onPressed: _showFilters,
             tooltip: 'Filter hostels',
-            icon: const Icon(Icons.tune_rounded, color: Colors.white),
+            icon: const AppIcon(AppIcons.tuneRounded, color: Colors.white),
           ),
         ],
       ),
@@ -589,8 +591,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
 
                   return Transform.translate(
                     offset: Offset(0, bounce),
-                    child: const Icon(
-                      Icons.location_on_rounded,
+                    child: const AppIcon(
+                      AppIcons.locationOnRounded,
                       color: Color(0xFFD8A64E),
                       size: 43,
                       shadows: [Shadow(color: Colors.orange, blurRadius: 22)],
@@ -616,8 +618,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.radar_rounded,
+                    const AppIcon(
+                      AppIcons.radarRounded,
                       color: Color(0xFF65A99B),
                       size: 17,
                     ),
@@ -626,7 +628,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                       'SCANNING $selectedArea',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
                       ),
@@ -661,7 +663,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
           style: TextStyle(
             color: Colors.white,
             fontWeight: active ? FontWeight.bold : FontWeight.normal,
-            fontSize: 11,
+            fontSize: 12,
           ),
         ),
       ),
@@ -755,8 +757,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                             color: const Color(0xFFE1F3EF),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(
-                            Icons.apartment_rounded,
+                          child: const AppIcon(
+                            AppIcons.apartmentRounded,
                             size: 38,
                             color: mapBlue,
                           ),
@@ -779,7 +781,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                                 hostel['area']!,
                                 style: const TextStyle(
                                   color: Colors.black54,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                 ),
                               ),
                               const SizedBox(height: 7),
@@ -796,8 +798,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                         ),
                         Column(
                           children: [
-                            const Icon(
-                              Icons.star_rounded,
+                            const AppIcon(
+                              AppIcons.starRounded,
                               color: Colors.orange,
                               size: 19,
                             ),
@@ -830,7 +832,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                           ),
                         );
                       },
-                      icon: const Icon(Icons.open_in_new_rounded),
+                      icon: const AppIcon(AppIcons.openInNewRounded),
                       label: const Text('View Hostel Details'),
                     ),
                   ),
@@ -857,7 +859,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                                 'Hostel ${index + 1}',
                                 style: TextStyle(
                                   color: active ? Colors.white : mapBlue,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -947,8 +949,8 @@ class HostelMarker extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(
-          Icons.home_rounded,
+        child: AppIcon(
+          AppIcons.homeRounded,
           color: active ? mapNavy : Colors.white,
           size: 21,
         ),
@@ -1077,7 +1079,7 @@ class MapPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           color: Colors.white.withValues(alpha: .5),
-          fontSize: 9,
+          fontSize: 11,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.5,
         ),

@@ -6,6 +6,8 @@ import '../../models/hostel.dart';
 import '../../components/buttons/favorite_button.dart';
 import '../room_selection/room_selection_screen.dart';
 import '../hostel_reviews/hostel_reviews_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class HostelDetailsScreen extends StatelessWidget {
   final Hostel hostel;
@@ -77,7 +79,7 @@ class HostelDetailsScreen extends StatelessWidget {
                       builder: (_) => HostelReviewsScreen(hostel: hostel),
                     ),
                   ),
-                  icon: const Icon(Icons.star_outline_rounded),
+                  icon: const AppIcon(AppIcons.starOutlineRounded),
                   label: const Text('Read or Write Reviews'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
@@ -117,8 +119,8 @@ class HostelDetailsScreen extends StatelessWidget {
           Positioned(
             right: -30,
             top: 20,
-            child: Icon(
-              Icons.location_city_rounded,
+            child: AppIcon(
+              AppIcons.locationCityRounded,
               size: 230,
               color: Colors.white.withValues(alpha: 0.08),
             ),
@@ -126,8 +128,8 @@ class HostelDetailsScreen extends StatelessWidget {
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.apartment_rounded,
+              const AppIcon(
+                AppIcons.apartmentRounded,
                 size: 85,
                 color: Colors.white,
               ),
@@ -159,8 +161,8 @@ class HostelDetailsScreen extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  Icon(
-                    Icons.photo_library_outlined,
+                  AppIcon(
+                    AppIcons.photoLibraryOutlined,
                     color: AppColors.primary,
                     size: 17,
                   ),
@@ -169,7 +171,7 @@ class HostelDetailsScreen extends StatelessWidget {
                     'Property preview',
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -197,8 +199,8 @@ class HostelDetailsScreen extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            const Icon(
-              Icons.location_on_outlined,
+            const AppIcon(
+              AppIcons.locationOnOutlined,
               color: AppColors.primary,
               size: 19,
             ),
@@ -219,20 +221,20 @@ class HostelDetailsScreen extends StatelessWidget {
           children: [
             if (hostel.rating > 0)
               _infoChip(
-                Icons.star_rounded,
+                AppIcons.starRounded,
                 hostel.rating.toStringAsFixed(1),
                 AppColors.gold,
               )
             else
               _infoChip(
-                Icons.fiber_new_rounded,
+                AppIcons.fiberNewRounded,
                 'New listing',
                 AppColors.primary,
               ),
             if (!hostel.isOwnerListing) ...[
               const SizedBox(width: 10),
               _infoChip(
-                Icons.near_me_outlined,
+                AppIcons.nearMeOutlined,
                 '${hostel.distanceKm.toStringAsFixed(1)} km away',
                 AppColors.primary,
               ),
@@ -268,7 +270,7 @@ class HostelDetailsScreen extends StatelessWidget {
                 Text(
                   'Accommodation price',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -318,8 +320,8 @@ class HostelDetailsScreen extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.bed_outlined,
+              const AppIcon(
+                AppIcons.bedOutlined,
                 color: AppColors.primary,
                 size: 18,
               ),
@@ -358,8 +360,8 @@ class HostelDetailsScreen extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.check_circle_outline,
+              const AppIcon(
+                AppIcons.checkCircleOutline,
                 color: AppColors.success,
                 size: 17,
               ),
@@ -396,8 +398,8 @@ class HostelDetailsScreen extends StatelessWidget {
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(
-              Icons.location_on_rounded,
+            child: const AppIcon(
+              AppIcons.locationOnRounded,
               color: AppColors.primary,
             ),
           ),
@@ -410,7 +412,7 @@ class HostelDetailsScreen extends StatelessWidget {
                   'Hostel Address',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -426,14 +428,14 @@ class HostelDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 7),
                   Text(
                     'Owner contact: ${hostel.contactPhone}',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
                 if (hostel.availableBeds != null) ...[
                   const SizedBox(height: 5),
                   Text(
                     '${hostel.availableBeds} beds currently available',
-                    style: const TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600),
                   ),
                 ],
                 if (hostel.googleMapsUrl?.isNotEmpty == true) ...[
@@ -447,7 +449,7 @@ class HostelDetailsScreen extends StatelessWidget {
                         );
                       }
                     },
-                    icon: const Icon(Icons.map_outlined, size: 17),
+                    icon: const AppIcon(AppIcons.mapOutlined, size: 17),
                     label: const Text('Copy Google Maps location'),
                   ),
                 ],
@@ -470,7 +472,7 @@ class HostelDetailsScreen extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: iconColor, size: 17),
+          AppIcon(icon, color: iconColor, size: 17),
           const SizedBox(width: 5),
           Text(
             label,
@@ -528,7 +530,7 @@ class HostelDetailsScreen extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 SizedBox(width: 9),
-                Icon(Icons.arrow_forward_rounded, size: 19),
+                AppIcon(AppIcons.arrowForwardRounded, size: 19),
               ],
             ),
           ),

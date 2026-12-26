@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key});
@@ -118,7 +120,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           _card(const [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.lock_outline_rounded, color: AppColors.primary),
+              leading: AppIcon(AppIcons.lockOutlineRounded, color: AppColors.primary),
               title: Text('Your profile data'),
               subtitle: Text('Profile information is stored locally on this device in the current demo.'),
             ),

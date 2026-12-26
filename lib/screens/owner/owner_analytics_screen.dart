@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/owner_hostel.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class OwnerAnalyticsScreen extends StatefulWidget {
   const OwnerAnalyticsScreen({super.key});
@@ -62,10 +64,10 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.45,
                   children: [
-                    _MetricCard(title: 'Hostels', value: hostels.length.toString(), icon: Icons.apartment_rounded),
-                    _MetricCard(title: 'Rooms', value: roomCount.toString(), icon: Icons.meeting_room_rounded),
-                    _MetricCard(title: 'Occupied beds', value: occupiedBeds.toString(), icon: Icons.people_alt_rounded),
-                    _MetricCard(title: 'Available beds', value: availableBeds.toString(), icon: Icons.bed_outlined),
+                    _MetricCard(title: 'Hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
+                    _MetricCard(title: 'Rooms', value: roomCount.toString(), icon: AppIcons.meetingRoomRounded),
+                    _MetricCard(title: 'Occupied beds', value: occupiedBeds.toString(), icon: AppIcons.peopleAltRounded),
+                    _MetricCard(title: 'Available beds', value: availableBeds.toString(), icon: AppIcons.bedOutlined),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -83,7 +85,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                       style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 5),
                     const Text('Estimate only; based on occupied beds × monthly rent per bed.',
-                      style: TextStyle(color: Colors.white70, fontSize: 10)),
+                      style: TextStyle(color: Colors.white70, fontSize: 12)),
                   ]),
                 ),
                 const SizedBox(height: 22),
@@ -95,7 +97,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                         style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold, color: AppColors.primary)),
                       const Spacer(),
                       Text('$occupiedBeds occupied / $totalBeds beds',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ]),
                     const SizedBox(height: 10),
                     ClipRRect(borderRadius: BorderRadius.circular(8),
@@ -105,7 +107,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                     Text(totalBeds == 0 ? 'Add rooms to start tracking occupancy.'
                       : availableBeds == 0 ? 'All listed beds are currently marked occupied.'
                       : 'You have $availableBeds beds available to students.',
-                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ]),
                 ),
                 const SizedBox(height: 14),
@@ -130,7 +132,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                             ]),
                             const SizedBox(height: 4),
                             Text('$used occupied • $free available • $capacity total',
-                              style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             const SizedBox(height: 7),
                             ClipRRect(borderRadius: BorderRadius.circular(8),
                               child: LinearProgressIndicator(value: rate, minHeight: 8,
@@ -143,11 +145,11 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                 const _Panel(
                   title: 'Keep your numbers accurate',
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _Insight(icon: Icons.bed_outlined, text: 'Update available bed counts whenever a student checks in or checks out.'),
+                    _Insight(icon: AppIcons.bedOutlined, text: 'Update available bed counts whenever a student checks in or checks out.'),
                     SizedBox(height: 12),
-                    _Insight(icon: Icons.payments_outlined, text: 'Keep the monthly rent per bed current so revenue estimates remain useful.'),
+                    _Insight(icon: AppIcons.paymentsOutlined, text: 'Keep the monthly rent per bed current so revenue estimates remain useful.'),
                     SizedBox(height: 12),
-                    _Insight(icon: Icons.location_on_outlined, text: 'A precise Google Maps pin helps students find the right property entrance.'),
+                    _Insight(icon: AppIcons.locationOnOutlined, text: 'A precise Google Maps pin helps students find the right property entrance.'),
                   ]),
                 ),
                 const SizedBox(height: 20),
@@ -192,10 +194,10 @@ class _MetricCard extends StatelessWidget {
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15),
       border: Border.all(color: AppColors.border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-      Icon(icon, color: AppColors.primary, size: 21),
+      AppIcon(icon, color: AppColors.primary, size: 21),
       const SizedBox(height: 9),
       Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      Text(title, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+      Text(title, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]),
   );
 }
@@ -207,8 +209,8 @@ class _Insight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Icon(icon, color: AppColors.primary, size: 18),
+    AppIcon(icon, color: AppColors.primary, size: 18),
     const SizedBox(width: 9),
-    Expanded(child: Text(text, style: const TextStyle(fontSize: 11, height: 1.45, color: AppColors.textSecondary))),
+    Expanded(child: Text(text, style: const TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary))),
   ]);
 }

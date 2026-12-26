@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../components/buttons/primary_button.dart';
 import '../../core/theme/app_colors.dart';
+import '../../models/session_storage.dart';
+import '../authentication/role_selection_screen.dart';
 import '../tutorial/tutorial_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -71,11 +75,24 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
     if (!mounted) return;
 
+    var onboardingDone = false;
+    try {
+      onboardingDone = await SessionStorage.isOnboardingDone();
+    } catch (_) {
+      onboardingDone = false;
+    }
+
+    if (!mounted) return;
+
+    final Widget destination = onboardingDone
+        ? const RoleSelectionScreen()
+        : const TutorialScreen();
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 1100),
         pageBuilder: (context, animation, secondaryAnimation) {
-          return const TutorialScreen();
+          return destination;
         },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(
@@ -104,8 +121,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         borderRadius: BorderRadius.circular(5),
         border: Border.all(color: const Color(0xFFB8DCD2), width: 1.5),
       ),
-      child: const Icon(
-        Icons.window_rounded,
+      child: const AppIcon(
+        AppIcons.windowRounded,
         size: 17,
         color: AppColors.primary,
       ),
@@ -141,7 +158,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(icon, color: color, size: 19),
+            child: AppIcon(icon, color: color, size: 19),
           ),
           const SizedBox(width: 8),
           Column(
@@ -150,7 +167,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
@@ -159,7 +176,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontSize: 8,
+                  fontSize: 11,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -228,7 +245,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         'STUDENT RESIDENCE',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 8,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1,
                         ),
@@ -331,8 +348,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   alignment: Alignment.centerRight,
                                   child: Padding(
                                     padding: EdgeInsets.only(right: 5),
-                                    child: Icon(
-                                      Icons.circle,
+                                    child: AppIcon(
+                                      AppIcons.circle,
                                       color: Color(0xFFFFD477),
                                       size: 6,
                                     ),
@@ -357,7 +374,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             left: 0,
             top: 38 + floatValue,
             child: floatingCard(
-              icon: Icons.location_on_rounded,
+              icon: AppIcons.locationOnRounded,
               title: 'Prime Locations',
               subtitle: 'Near your university',
               color: AppColors.primary,
@@ -369,7 +386,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             right: 0,
             top: 112 - floatValue,
             child: floatingCard(
-              icon: Icons.verified_rounded,
+              icon: AppIcons.verifiedRounded,
               title: 'Verified Hostels',
               subtitle: 'Trusted listings',
               color: AppColors.success,
@@ -381,7 +398,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             left: 8,
             bottom: 5 - floatValue * 0.5,
             child: floatingCard(
-              icon: Icons.account_balance_wallet,
+              icon: AppIcons.accountBalanceWallet,
               title: 'Budget Friendly',
               subtitle: 'Compare monthly rent',
               color: AppColors.warning,
@@ -404,8 +421,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       color: AppColors.primary.withValues(alpha: 0.13),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.near_me_rounded,
+                    child: const AppIcon(
+                      AppIcons.nearMeRounded,
                       color: AppColors.primary,
                       size: 22,
                     ),
@@ -468,8 +485,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   ),
                                 ],
                               ),
-                              child: const Icon(
-                                Icons.home_work_rounded,
+                              child: const AppIcon(
+                                AppIcons.homeWorkRounded,
                                 color: Colors.white,
                                 size: 27,
                               ),
@@ -487,41 +504,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               ),
                             ),
 
-                            const Spacer(),
-
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  tooltip: 'Notifications',
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifications coming soon.'),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.notifications_none_rounded,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Profile',
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Profile coming soon.'),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.person_outline_rounded,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
                           ],
                         ),
                       ),
@@ -534,7 +516,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         builder: (context, child) {
                           final value = math.sin(floating.value * math.pi) * 8;
 
-                          return hostelIllustration(value);
+                          return Semantics(
+                            identifier: 'splash_logo',
+                            label: 'StayNest',
+                            child: hostelIllustration(value),
+                          );
                         },
                       ),
 
@@ -569,7 +555,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   style: TextStyle(
                                     color: AppColors.primary,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     letterSpacing: 1,
                                   ),
                                 ),
@@ -624,10 +610,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             : 'Get Started',
                         onPressed: openDoor,
                         icon: opening
-                            ? Icons.door_sliding_rounded
-                            : Icons.arrow_forward_rounded,
+                            ? AppIcons.doorSlidingRounded
+                            : AppIcons.arrowForwardRounded,
                         height: 58,
                         isBusy: opening,
+                        semanticsId: opening ? 'btn_opening' : 'btn_get_started',
                       ),
 
                       const SizedBox(height: 15),
@@ -637,7 +624,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           'A smarter way to find your next home.',
                           style: TextStyle(
                             color: AppColors.textMuted,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

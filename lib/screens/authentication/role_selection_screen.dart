@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/user_role.dart';
 import 'login_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
@@ -50,8 +52,8 @@ class RoleSelectionScreen extends StatelessWidget {
                 ),
                 child: const Column(
                   children: [
-                    Icon(
-                      Icons.apartment_rounded,
+                    AppIcon(
+                      AppIcons.apartmentRounded,
                       color: Colors.white,
                       size: 43,
                     ),
@@ -98,14 +100,14 @@ class RoleSelectionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 17),
               _RoleCard(
-                icon: Icons.school_rounded,
+                icon: AppIcons.schoolRounded,
                 title: 'Student',
                 description:
                     'Explore hostels, compare monthly rent and find a stay near your university.',
                 tag: 'FIND A PLACE TO STAY',
+                semanticsId: 'role_student',
                 onTap: () {
-                  debugPrint('[StayNest] Role selected: student');
-                  Navigator.of(context).pushReplacement(
+                  Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const LoginScreen(selectedRole: UserRole.student),
                     ),
@@ -114,14 +116,14 @@ class RoleSelectionScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _RoleCard(
-                icon: Icons.apartment_rounded,
+                icon: AppIcons.apartmentRounded,
                 title: 'Hostel Owner',
                 description:
                     'Keep track of your property, room listings and student bookings.',
                 tag: 'MANAGE YOUR PROPERTY',
+                semanticsId: 'role_owner',
                 onTap: () {
-                  debugPrint('[StayNest] Role selected: hostelOwner');
-                  Navigator.of(context).pushReplacement(
+                  Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const LoginScreen(selectedRole: UserRole.hostelOwner),
                     ),
@@ -132,8 +134,8 @@ class RoleSelectionScreen extends StatelessWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.lock_outline_rounded,
+                  AppIcon(
+                    AppIcons.lockOutlineRounded,
                     color: AppColors.success,
                     size: 14,
                   ),
@@ -142,7 +144,7 @@ class RoleSelectionScreen extends StatelessWidget {
                     'You can continue securely with your account',
                     style: TextStyle(
                       color: AppColors.textMuted,
-                      fontSize: 10,
+                      fontSize: 12,
                     ),
                   ),
                 ],
@@ -160,6 +162,7 @@ class _RoleCard extends StatelessWidget {
   final String title;
   final String description;
   final String tag;
+  final String semanticsId;
   final VoidCallback onTap;
 
   const _RoleCard({
@@ -167,16 +170,19 @@ class _RoleCard extends StatelessWidget {
     required this.title,
     required this.description,
     required this.tag,
+    required this.semanticsId,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return Semantics(identifier: semanticsId, child: Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
+        splashColor: AppColors.primary.withValues(alpha: 0.10),
+        highlightColor: AppColors.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.all(18),
@@ -200,7 +206,7 @@ class _RoleCard extends StatelessWidget {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(17),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 29),
+                child: AppIcon(icon, color: AppColors.primary, size: 29),
               ),
               const SizedBox(width: 15),
               Expanded(
@@ -211,7 +217,7 @@ class _RoleCard extends StatelessWidget {
                       tag,
                       style: const TextStyle(
                         color: AppColors.primary,
-                        fontSize: 8,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
                       ),
@@ -230,7 +236,7 @@ class _RoleCard extends StatelessWidget {
                       description,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                         height: 1.45,
                       ),
                     ),
@@ -238,8 +244,8 @@ class _RoleCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 7),
-              const Icon(
-                Icons.arrow_forward_rounded,
+              const AppIcon(
+                AppIcons.arrowForwardRounded,
                 color: AppColors.primary,
                 size: 20,
               ),
@@ -247,6 +253,6 @@ class _RoleCard extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

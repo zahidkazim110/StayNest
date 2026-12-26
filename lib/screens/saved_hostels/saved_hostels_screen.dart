@@ -5,6 +5,8 @@ import '../../models/hostel.dart';
 import '../../models/hostel_activity_storage.dart';
 import '../hostel_details/hostel_details_screen.dart';
 import '../discovery/discovery_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class SavedHostelsScreen extends StatefulWidget {
   const SavedHostelsScreen({super.key});
@@ -134,8 +136,8 @@ class _SavedHostelsScreenState extends State<SavedHostelsScreen> {
                 color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
-                Icons.apartment_rounded,
+              child: const AppIcon(
+                AppIcons.apartmentRounded,
                 color: AppColors.primary,
               ),
             ),
@@ -161,10 +163,10 @@ class _SavedHostelsScreenState extends State<SavedHostelsScreen> {
                 ? IconButton(
                     tooltip: 'Remove Favorite',
                     onPressed: () => _removeFavorite(hostel),
-                    icon: const Icon(Icons.favorite, color: Colors.red),
+                    icon: const AppIcon(AppIcons.favorite, color: Colors.red),
                   )
-                : const Icon(
-                    Icons.arrow_forward_ios_rounded,
+                : const AppIcon(
+                    AppIcons.arrowForwardIosRounded,
                     size: 16,
                     color: AppColors.primary,
                   ),
@@ -222,14 +224,14 @@ class _SavedHostelsScreenState extends State<SavedHostelsScreen> {
                       onChanged: (value) => setState(() => _searchQuery = value),
                       decoration: InputDecoration(
                         hintText: 'Search saved hostels or areas',
-                        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
+                        prefixIcon: const AppIcon(AppIcons.searchRounded, color: AppColors.primary),
                         suffixIcon: _searchQuery.isEmpty ? null : IconButton(
                           tooltip: 'Clear search',
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _searchQuery = '');
                           },
-                          icon: const Icon(Icons.close_rounded),
+                          icon: const AppIcon(AppIcons.closeRounded),
                         ),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(vertical: 15),
@@ -253,7 +255,7 @@ class _SavedHostelsScreenState extends State<SavedHostelsScreen> {
                         onPressed: () => Navigator.push(context, MaterialPageRoute(
                           builder: (_) => const DiscoveryScreen(),
                         )),
-                        icon: const Icon(Icons.explore_outlined),
+                        icon: const AppIcon(AppIcons.exploreOutlined),
                         label: const Text('Explore hostels'),
                       ),
                     ),

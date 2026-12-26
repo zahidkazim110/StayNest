@@ -1,6 +1,9 @@
 ﻿import 'package:flutter/material.dart';
 
+import '../../models/session_storage.dart';
 import '../authentication/role_selection_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 const Color _navy = Color(0xFF142927);
 const Color _blue = Color(0xFF087F75);
@@ -67,6 +70,9 @@ class _TutorialScreenState extends State<TutorialScreen>
   }
 
   void _finish() {
+    // Remember that onboarding was seen so it is not shown on every launch.
+    SessionStorage.markOnboardingDone();
+
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
     );
@@ -114,8 +120,8 @@ class _TutorialScreenState extends State<TutorialScreen>
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
-                      Icons.home_work_rounded,
+                    child: const AppIcon(
+                      AppIcons.homeWorkRounded,
                       color: Colors.white,
                       size: 21,
                     ),
@@ -131,7 +137,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                     ),
                   ),
                   const Spacer(),
-                  TextButton(
+                  Semantics(identifier: 'btn_skip', child: TextButton(
                     onPressed: _finish,
                     child: const Text(
                       'Skip',
@@ -140,7 +146,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
+                  )),
                 ],
               ),
             ),
@@ -163,7 +169,8 @@ class _TutorialScreenState extends State<TutorialScreen>
                           child: Column(
                             children: [
                               SizedBox(
-                                height: 335,
+                                height: (MediaQuery.sizeOf(context).height * 0.4)
+                                    .clamp(260.0, 335.0),
                                 child: _TutorialArtwork(
                                   page: index,
                                   color: data.color,
@@ -189,7 +196,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                                     data.tag,
                                     style: TextStyle(
                                       color: data.color,
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 1.3,
                                     ),
@@ -274,7 +281,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                         SizedBox(
                           height: 56,
                           width: 58,
-                          child: OutlinedButton(
+                          child: Semantics(identifier: 'btn_back', label: 'Previous page', button: true, child: OutlinedButton(
                             onPressed: _back,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
@@ -283,14 +290,14 @@ class _TutorialScreenState extends State<TutorialScreen>
                                 borderRadius: BorderRadius.circular(17),
                               ),
                             ),
-                            child: const Icon(Icons.arrow_back_rounded),
-                          ),
+                            child: const AppIcon(AppIcons.arrowBackRounded),
+                          )),
                         ),
                       if (_currentPage > 0) const SizedBox(width: 12),
                       Expanded(
                         child: SizedBox(
                           height: 56,
-                          child: ElevatedButton(
+                          child: Semantics(identifier: _currentPage == _pages.length - 1 ? 'btn_explore' : 'btn_continue', child: ElevatedButton(
                             onPressed: _next,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: page.color,
@@ -314,10 +321,10 @@ class _TutorialScreenState extends State<TutorialScreen>
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                const Icon(Icons.arrow_forward_rounded),
+                                const AppIcon(AppIcons.arrowForwardRounded),
                               ],
                             ),
-                          ),
+                          )),
                         ),
                       ),
                     ],
@@ -327,7 +334,7 @@ class _TutorialScreenState extends State<TutorialScreen>
                     'MADE FOR STUDENT LIVING',
                     style: TextStyle(
                       color: Color(0xFF667875),
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: 2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -396,10 +403,10 @@ class _TutorialArtwork extends StatelessWidget {
           top: 36,
           right: 2,
           child: _floatingBadge(
-            page == 0 ? Icons.verified_rounded :
-            page == 1 ? Icons.tune_rounded :
-            page == 2 ? Icons.location_on_rounded :
-            Icons.check_circle_rounded,
+            page == 0 ? AppIcons.verifiedRounded :
+            page == 1 ? AppIcons.tuneRounded :
+            page == 2 ? AppIcons.locationOnRounded :
+            AppIcons.checkCircleRounded,
             page == 0 ? 'Find your space' :
             page == 1 ? 'Smart filters' :
             page == 2 ? 'Explore nearby' :
@@ -411,10 +418,10 @@ class _TutorialArtwork extends StatelessWidget {
           bottom: 28,
           left: 0,
           child: _floatingBadge(
-            page == 0 ? Icons.school_rounded :
-            page == 1 ? Icons.wallet_rounded :
-            page == 2 ? Icons.map_rounded :
-            Icons.home_rounded,
+            page == 0 ? AppIcons.schoolRounded :
+            page == 1 ? AppIcons.walletRounded :
+            page == 2 ? AppIcons.mapRounded :
+            AppIcons.homeRounded,
             page == 0 ? 'Student living' :
             page == 1 ? 'Your budget' :
             page == 2 ? 'Find locations' :
@@ -445,20 +452,20 @@ class _TutorialArtwork extends StatelessWidget {
                 child: const Row(
                   children: [
                     SizedBox(width: 9),
-                    Icon(Icons.search, size: 17, color: _blue),
+                    AppIcon(AppIcons.search, size: 17, color: _blue),
                     SizedBox(width: 6),
                     Text('Search locations',
-                        style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        style: TextStyle(fontSize: 12, color: Colors.grey)),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
               const Text('Popular hostels',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              _miniListing(Icons.apartment_rounded, 'Student Residence', 'Islamabad', '18k'),
+              _miniListing(AppIcons.apartmentRounded, 'Student Residence', 'Islamabad', '18k'),
               const SizedBox(height: 8),
-              _miniListing(Icons.home_work_rounded, 'Campus Living', 'Rawalpindi', '15k'),
+              _miniListing(AppIcons.homeWorkRounded, 'Campus Living', 'Rawalpindi', '15k'),
             ],
           ),
         );
@@ -471,13 +478,13 @@ class _TutorialArtwork extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               const SizedBox(height: 15),
               const Text('Monthly budget',
-                  style: TextStyle(fontSize: 10, color: Colors.grey)),
+                  style: TextStyle(fontSize: 12, color: Colors.grey)),
               const SizedBox(height: 8),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('PKR 8,000', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                  Text('PKR 30,000', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                  Text('PKR 8,000', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text('PKR 30,000', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -501,7 +508,7 @@ class _TutorialArtwork extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text('Room type', style: TextStyle(fontSize: 10, color: Colors.grey)),
+              const Text('Room type', style: TextStyle(fontSize: 12, color: Colors.grey)),
               const SizedBox(height: 9),
               const Wrap(
                 spacing: 6,
@@ -513,17 +520,17 @@ class _TutorialArtwork extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('Facilities', style: TextStyle(fontSize: 10, color: Colors.grey)),
+              const Text('Facilities', style: TextStyle(fontSize: 12, color: Colors.grey)),
               const SizedBox(height: 8),
               const Row(
                 children: [
-                  Icon(Icons.check_circle, color: Color(0xFF83BFAE), size: 15),
+                  AppIcon(AppIcons.checkCircle, color: Color(0xFF83BFAE), size: 15),
                   SizedBox(width: 6),
-                  Text('Wi-Fi', style: TextStyle(fontSize: 11)),
+                  Text('Wi-Fi', style: TextStyle(fontSize: 12)),
                   SizedBox(width: 15),
-                  Icon(Icons.check_circle, color: Color(0xFF83BFAE), size: 15),
+                  AppIcon(AppIcons.checkCircle, color: Color(0xFF83BFAE), size: 15),
                   SizedBox(width: 6),
-                  Text('Mess', style: TextStyle(fontSize: 11)),
+                  Text('Mess', style: TextStyle(fontSize: 12)),
                 ],
               ),
             ],
@@ -572,10 +579,10 @@ class _TutorialArtwork extends StatelessWidget {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.location_on, color: _blue, size: 19),
+                        AppIcon(AppIcons.locationOn, color: _blue, size: 19),
                         SizedBox(width: 6),
                         Text('Hostels near you',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -596,7 +603,7 @@ class _TutorialArtwork extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: const Color(0xFF83BFAE).withValues(alpha: 0.13),
                 ),
-                child: const Icon(Icons.check_rounded,
+                child: const AppIcon(AppIcons.checkRounded,
                     size: 55, color: Color(0xFF83BFAE)),
               ),
               const SizedBox(height: 20),
@@ -605,7 +612,7 @@ class _TutorialArtwork extends StatelessWidget {
               const SizedBox(height: 8),
               const Text('Your student journey begins here.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 11)),
+                  style: TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 20),
               Container(
                 height: 38,
@@ -616,7 +623,7 @@ class _TutorialArtwork extends StatelessWidget {
                 ),
                 child: const Center(
                   child: Text('Explore StayNest',
-                      style: TextStyle(color: Colors.white, fontSize: 11,
+                      style: TextStyle(color: Colors.white, fontSize: 12,
                           fontWeight: FontWeight.bold)),
                 ),
               ),
@@ -663,19 +670,19 @@ class _TutorialArtwork extends StatelessWidget {
               color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: color, size: 20),
+            child: AppIcon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 7),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
-                Text(area, style: const TextStyle(fontSize: 8, color: Colors.grey)),
+                Text(name, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                Text(area, style: const TextStyle(fontSize: 11, color: Colors.grey)),
               ],
             ),
           ),
-          Text(price, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+          Text(price, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -695,9 +702,9 @@ class _TutorialArtwork extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: badgeColor, size: 16),
+          AppIcon(icon, color: badgeColor, size: 16),
           const SizedBox(width: 7),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 10,
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 12,
               fontWeight: FontWeight.w600)),
         ],
       ),
@@ -724,7 +731,7 @@ class _ChoiceChip extends StatelessWidget {
       ),
       child: Text(label, style: TextStyle(
         color: selected ? _blue : Colors.black54,
-        fontSize: 9,
+        fontSize: 11,
         fontWeight: FontWeight.w600,
       )),
     );
@@ -737,7 +744,7 @@ class _MapPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Icon(Icons.location_on_rounded, color: color, size: 35);
+    return AppIcon(AppIcons.locationOnRounded, color: color, size: 35);
   }
 }
 

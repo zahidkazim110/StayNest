@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
+import '../app_icon.dart';
 
 class HostelCard extends StatelessWidget {
   final String name;
@@ -39,7 +41,12 @@ class HostelCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(22),
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          excludeSemantics: true,
+          onTap: onTap,
+          label: '$name, $location, $price, rated ${rating.toStringAsFixed(1)} out of 5',
+          child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(22),
           child: Column(
@@ -61,7 +68,21 @@ class HostelCard extends StatelessWidget {
                               _imagePlaceholder(),
                           loadingBuilder: (context, child, progress) {
                             if (progress == null) return child;
-                            return _imagePlaceholder();
+                            return Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                _imagePlaceholder(),
+                                const Center(
+                                  child: SizedBox(
+                                    height: 24,
+                                    width: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
                           },
                         ),
                 ),
@@ -94,8 +115,8 @@ class HostelCard extends StatelessWidget {
                     const SizedBox(height: 9),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.location_on_outlined,
+                        const AppIcon(
+                          AppIcons.locationOnOutlined,
                           size: 17,
                           color: AppColors.textSecondary,
                         ),
@@ -128,7 +149,7 @@ class HostelCard extends StatelessWidget {
                                 'MONTHLY RENT',
                                 style: TextStyle(
                                   color: AppColors.textMuted,
-                                  fontSize: 9,
+                                  fontSize: 11,
                                   letterSpacing: 1,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -152,8 +173,8 @@ class HostelCard extends StatelessWidget {
                             color: AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(13),
                           ),
-                          child: const Icon(
-                            Icons.arrow_forward_rounded,
+                          child: const AppIcon(
+                            AppIcons.arrowForwardRounded,
                             color: AppColors.primary,
                             size: 20,
                           ),
@@ -165,6 +186,7 @@ class HostelCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -180,7 +202,7 @@ class HostelCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.star_rounded, color: AppColors.gold, size: 15),
+          const AppIcon(AppIcons.starRounded, color: AppColors.gold, size: 15),
           const SizedBox(width: 4),
           Text(
             rating > 0 ? rating.toStringAsFixed(1) : 'New',
@@ -234,8 +256,8 @@ class HostelCard extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.apartment_rounded,
+                AppIcon(
+                  AppIcons.apartmentRounded,
                   color: AppColors.primary,
                   size: 55,
                 ),
@@ -244,7 +266,7 @@ class HostelCard extends StatelessWidget {
                   'STUDENT ACCOMMODATION',
                   style: TextStyle(
                     color: AppColors.primaryDark,
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: 1.4,
                     fontWeight: FontWeight.w800,
                   ),

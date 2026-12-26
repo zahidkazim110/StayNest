@@ -4,6 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
 import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class PaymentScreen extends StatefulWidget {
   final Hostel hostel;
@@ -32,22 +34,22 @@ class _PaymentScreenState extends State<PaymentScreen> {
     {
       'name': 'JazzCash',
       'subtitle': 'Pay using JazzCash mobile wallet',
-      'icon': Icons.account_balance_wallet_outlined,
+      'icon': AppIcons.accountBalanceWalletOutlined,
     },
     {
       'name': 'EasyPaisa',
       'subtitle': 'Pay using EasyPaisa mobile wallet',
-      'icon': Icons.phone_android,
+      'icon': AppIcons.phoneAndroid,
     },
     {
       'name': 'Bank Transfer',
       'subtitle': 'Transfer through your bank',
-      'icon': Icons.account_balance_outlined,
+      'icon': AppIcons.accountBalanceOutlined,
     },
     {
       'name': 'Cash',
       'subtitle': 'Pay directly at the hostel',
-      'icon': Icons.payments_outlined,
+      'icon': AppIcons.paymentsOutlined,
     },
   ];
 
@@ -90,8 +92,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          icon: const Icon(
-            Icons.check_circle,
+          icon: const AppIcon(
+            AppIcons.checkCircle,
             color: AppColors.success,
             size: 55,
           ),
@@ -219,7 +221,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    AppIcon(
                       method['icon'] as IconData,
                       color: AppColors.primary,
                       size: 28,
@@ -247,10 +249,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         ],
                       ),
                     ),
-                    Icon(
+                    AppIcon(
                       isSelected
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
+                          ? AppIcons.radioButtonChecked
+                          : AppIcons.radioButtonUnchecked,
                       color: isSelected
                           ? AppColors.primary
                           : AppColors.textMuted,
@@ -269,8 +271,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.info_outline,
+                AppIcon(
+                  AppIcons.infoOutline,
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 10),

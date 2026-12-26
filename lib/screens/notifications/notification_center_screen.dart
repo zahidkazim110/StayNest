@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class NotificationCenterScreen extends StatefulWidget {
   const NotificationCenterScreen({super.key});
@@ -22,7 +24,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       message:
           'Your student accommodation journey starts here. Explore hostels and save the places you like.',
       time: 'Getting started',
-      icon: Icons.waving_hand_rounded,
+      icon: AppIcons.wavingHandRounded,
       color: AppColors.primary,
     ),
     _StayNestNotification(
@@ -31,7 +33,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       message:
           'Set your preferred city, room type and budget to see hostel suggestions that match your needs.',
       time: 'Explore StayNest',
-      icon: Icons.auto_awesome_rounded,
+      icon: AppIcons.autoAwesomeRounded,
       color: AppColors.success,
     ),
     _StayNestNotification(
@@ -40,7 +42,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
       message:
           'Add your contact and university information to keep your demo booking details organized.',
       time: 'Profile tip',
-      icon: Icons.person_rounded,
+      icon: AppIcons.personRounded,
       color: AppColors.warning,
     ),
   ];
@@ -118,7 +120,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: Icon(notification.icon, color: notification.color, size: 30),
+        icon: AppIcon(notification.icon, color: notification.color, size: 30),
         title: Text(notification.title),
         content: Text(notification.message),
         actions: [
@@ -167,8 +169,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.notifications_active_rounded,
+                          const AppIcon(
+                            AppIcons.notificationsActiveRounded,
                             color: AppColors.primary,
                             size: 25,
                           ),
@@ -205,7 +207,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       'YOUR UPDATES',
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
                       ),
@@ -216,7 +218,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                     Center(
                       child: TextButton.icon(
                         onPressed: _restoreAll,
-                        icon: const Icon(Icons.refresh_rounded, size: 17),
+                        icon: const AppIcon(AppIcons.refreshRounded, size: 17),
                         label: const Text('Restore demo notifications'),
                       ),
                     ),
@@ -226,7 +228,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 11,
+                        fontSize: 12,
                         height: 1.5,
                       ),
                     ),
@@ -260,7 +262,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                   color: notification.color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(notification.icon, color: notification.color),
+                child: AppIcon(notification.icon, color: notification.color),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -305,7 +307,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                       notification.time,
                       style: const TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -315,8 +317,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
               IconButton(
                 tooltip: 'Dismiss notification',
                 onPressed: () => _dismiss(notification.id),
-                icon: const Icon(
-                  Icons.close_rounded,
+                icon: const AppIcon(
+                  AppIcons.closeRounded,
                   color: AppColors.textMuted,
                   size: 18,
                 ),
@@ -342,8 +344,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                 color: AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.notifications_off_outlined,
+              child: const AppIcon(
+                AppIcons.notificationsOffOutlined,
                 color: AppColors.primary,
                 size: 34,
               ),
@@ -366,7 +368,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: _restoreAll,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const AppIcon(AppIcons.refreshRounded),
               label: const Text('Restore notifications'),
             ),
           ],

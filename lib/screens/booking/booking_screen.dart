@@ -3,6 +3,8 @@
 import '../../core/theme/app_colors.dart';
 import '../../models/hostel.dart';
 import '../payment/payment_screen.dart';
+import '../../core/theme/app_icons.dart';
+import '../../components/app_icon.dart';
 
 class BookingScreen extends StatefulWidget {
   final Hostel hostel;
@@ -127,7 +129,7 @@ class _BookingScreenState extends State<BookingScreen> {
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: 'Full Name',
-                prefixIcon: const Icon(Icons.person_outline),
+                prefixIcon: const AppIcon(AppIcons.personOutline),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -147,7 +149,7 @@ class _BookingScreenState extends State<BookingScreen> {
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
                 labelText: 'Phone Number',
-                prefixIcon: const Icon(Icons.phone_outlined),
+                prefixIcon: const AppIcon(AppIcons.phoneOutlined),
                 hintText: '03XXXXXXXXX',
                 filled: true,
                 fillColor: Colors.white,
@@ -174,7 +176,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: selectDate,
-              icon: const Icon(Icons.calendar_month),
+              icon: const AppIcon(AppIcons.calendarMonth),
               label: Text(formattedDate),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../app_icon.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String text;
@@ -10,6 +11,9 @@ class PrimaryButton extends StatelessWidget {
   final IconData? icon;
   final double height;
 
+  /// Stable id for UI automation (maps to resource-id on Android).
+  final String? semanticsId;
+
   const PrimaryButton({
     super.key,
     required this.text,
@@ -18,13 +22,14 @@ class PrimaryButton extends StatelessWidget {
     this.isBusy = false,
     this.icon,
     this.height = 54,
+    this.semanticsId,
   });
 
   @override
   Widget build(BuildContext context) {
     final disabled = isLoading || isBusy;
 
-    return SizedBox(
+    return Semantics(identifier: semanticsId, child: SizedBox(
       width: double.infinity,
       height: height,
       child: ElevatedButton(
@@ -32,7 +37,9 @@ class PrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.7),
+          // Keep the busy state looking like an active button, not greyed out.
+          disabledBackgroundColor: AppColors.primary,
+          disabledForegroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
@@ -59,11 +66,11 @@ class PrimaryButton extends StatelessWidget {
                   ),
                   if (icon != null) ...[
                     const SizedBox(width: 10),
-                    Icon(icon, size: 21),
+                    AppIcon(icon, size: 21),
                   ],
                 ],
               ),
       ),
-    );
+    ));
   }
 }
