@@ -650,7 +650,14 @@ class _TutorialArtwork extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // A phone screen shows only part of a long list; clip it instead of
+      // overflowing when the system font is large.
+      child: ClipRect(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: child,
+        ),
+      ),
     );
   }
 

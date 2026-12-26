@@ -437,19 +437,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Explore hostels',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Explore hostels',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 7),
-                      AppIcon(AppIcons.arrowForwardRounded, size: 16),
-                    ],
+                        SizedBox(width: 7),
+                        AppIcon(AppIcons.arrowForwardRounded, size: 16),
+                      ],
+                    ),
                   ),
                 ),
               ),
