@@ -1,6 +1,8 @@
 import '../../components/motion/motion.dart';
 import 'package:flutter/material.dart';
 
+import '../../components/layout/stat_grid.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../models/owner_hostel.dart';
@@ -61,14 +63,9 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                 const Text('Calculated from the hostel and room information saved on this device.',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 18),
-                GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: context.cardColumns * 2,
-                    crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 80 + 62 * MediaQuery.textScalerOf(context).scale(1),
-                  ),
-                  children: [
+                StatGrid(
+                    columns: context.cardColumns * 2, gap: 10,
+                    children: [
                     _MetricCard(title: 'Hostels', value: hostels.length.toString(), icon: AppIcons.apartmentRounded),
                     _MetricCard(title: 'Rooms', value: roomCount.toString(), icon: AppIcons.meetingRoomRounded),
                     _MetricCard(title: 'Occupied beds', value: occupiedBeds.toString(), icon: AppIcons.peopleAltRounded),

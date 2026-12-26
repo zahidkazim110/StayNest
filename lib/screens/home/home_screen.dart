@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../components/cards/hostel_card.dart';
+import '../../components/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../models/hostel.dart';
@@ -140,38 +141,38 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: _header(),
+                child: Reveal(index: 0, child: _header()),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-                child: _hero(),
+                child: Reveal(index: 1, child: _hero()),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: _searchBar(),
+                child: Reveal(index: 2, child: _searchBar()),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 27, 20, 0),
-                child: _citySection(),
+                child: Reveal(index: 3, child: _citySection()),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 25, 20, 0),
-                child: _roomSection(),
+                child: Reveal(index: 4, child: _roomSection()),
               ),
             ),
             if (showTools)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 27, 20, 0),
-                  child: _toolsSection(),
+                  child: Reveal(index: 5, child: _toolsSection()),
                 ),
               ),
             SliverToBoxAdapter(
@@ -197,7 +198,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     gap: 16,
                     itemBuilder: (context, index) {
                     final hostel = results[index];
-                    return HostelCard(
+                    return Reveal(
+                      index: index,
+                      child: HostelCard(
                       name: hostel.name,
                       location: hostel.area,
                       price: 'PKR ${_formatPrice(hostel.monthlyRent)} / mo',
@@ -222,6 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                         if (mounted) _loadHostels();
                       },
+                    ),
                     );
                   }),
                 ),
@@ -341,127 +345,113 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _hero() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(21, 22, 19, 20),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF087F75), Color(0xFF075E57), Color(0xFF172B2A)],
-        ),
-        borderRadius: BorderRadius.circular(25),
-        boxShadow: [
+        color: const Color(0xFF0B3B36),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.20),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: Color(0x33087F75),
+            blurRadius: 26,
+            offset: Offset(0, 14),
           ),
         ],
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: -26,
-            top: -37,
-            child: Container(
-              height: 160,
-              width: 160,
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/hostels/cover_university_living.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.centerRight,
+              cacheWidth: 900,
+            ),
+          ),
+          const Positioned.fill(
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.10),
-                  width: 24,
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color(0xF20B3B36),
+                    Color(0xE60B3B36),
+                    Color(0x660B3B36),
+                  ],
+                  stops: [0.0, 0.55, 1.0],
                 ),
               ),
             ),
           ),
-          Positioned(
-            right: 8,
-            bottom: -24,
-            child: AppIcon(
-              AppIcons.apartmentRounded,
-              size: 118,
-              color: Colors.white.withValues(alpha: 0.10),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.18),
-                  ),
-                ),
-                child: const Text(
-                  'STUDENT LIVING, SIMPLIFIED',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    letterSpacing: 1.1,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 17),
-              const Text(
-                'Find a place\nto call home.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  height: 1.12,
-                  letterSpacing: -0.6,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 9),
-              Text(
-                'Discover student hostels around your campus.',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.82),
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                height: 42,
-                child: ElevatedButton(
-                  onPressed: openDiscovery,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primaryDark,
-                    minimumSize: const Size(145, 42),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 218),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 24, 18, 22),
+              child: FractionallySizedBox(
+                widthFactor: 0.74,
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Find a place\nto call home.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        height: 1.14,
+                        letterSpacing: -0.8,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  child: const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Explore hostels',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                          ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Discover student hostels around your campus.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.86),
+                        fontSize: 13,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Pressable(
+                      onTap: openDiscovery,
+                      child: Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                        SizedBox(width: 7),
-                        AppIcon(AppIcons.arrowForwardRounded, size: 16),
-                      ],
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Explore hostels',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.primaryDark,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            AppIcon(
+                              AppIcons.arrowForwardRounded,
+                              size: 16,
+                              color: AppColors.primaryDark,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ],
       ),
@@ -538,39 +528,50 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _cityChip(String city) {
     final selected = selectedCity == city;
     return Expanded(
-      child: Material(
-        color: selected ? AppColors.primary : AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: () => setState(() => selectedCity = city),
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 13),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
-              ),
+      child: Pressable(
+        onTap: () => setState(() => selectedCity = city),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? AppColors.primary : AppColors.border,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppIcon(
-                  AppIcons.locationOnOutlined,
-                  size: 17,
-                  color: selected ? Colors.white : AppColors.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
+            boxShadow: selected
+                ? const [
+                    BoxShadow(
+                      color: Color(0x40087F75),
+                      blurRadius: 14,
+                      offset: Offset(0, 6),
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AppIcon(
+                AppIcons.locationOnOutlined,
+                size: 17,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
                   city,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: selected ? Colors.white : AppColors.textPrimary,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -596,37 +597,40 @@ class _HomeScreenState extends State<HomeScreen> {
             return Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(right: 7),
-                child: Material(
-                  color: selected ? AppColors.primaryLight : AppColors.surface,
-                  borderRadius: BorderRadius.circular(15),
-                  child: InkWell(
-                    onTap: () => setState(() => selectedRoom = category.$1),
-                    borderRadius: BorderRadius.circular(15),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 13,
-                        horizontal: 3,
+                child: Pressable(
+                  onTap: () => setState(() => selectedRoom = category.$1),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 13,
+                      horizontal: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.primaryLight
+                          : AppColors.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: selected ? AppColors.primary : AppColors.border,
+                        width: selected ? 1.4 : 1,
                       ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                          color: selected ? AppColors.primary : AppColors.border,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          AppIcon(category.$2, color: AppColors.primary, size: 21),
-                          const SizedBox(height: 7),
-                          Text(
-                            category.$1,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                    ),
+                    child: Column(
+                      children: [
+                        AppIcon(category.$2, color: AppColors.primary, size: 21),
+                        const SizedBox(height: 7),
+                        Text(
+                          category.$1,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -710,59 +714,62 @@ class _HomeScreenState extends State<HomeScreen> {
     required Color accent,
     required Color tint,
   }) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(17),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Container(
-                height: 40,
-                width: 40,
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: AppIcon(icon, color: accent, size: 20),
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0F172B2A),
+              blurRadius: 14,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 42,
+              width: 42,
+              decoration: BoxDecoration(
+                color: tint,
+                borderRadius: BorderRadius.circular(14),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
+              child: AppIcon(icon, color: accent, size: 21),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 11,
-                      ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

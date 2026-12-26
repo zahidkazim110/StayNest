@@ -5,7 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:staynest/models/dummy_hostels.dart';
 import 'package:staynest/models/hostel_catalog.dart';
+import 'package:staynest/screens/ai_assistant/ai_assistant_screen.dart';
+import 'package:staynest/screens/ai_recommendation/ai_recommendation_screen.dart';
+import 'package:staynest/screens/booking/booking_screen.dart';
+import 'package:staynest/screens/hostel_comparison/hostel_comparison_screen.dart';
+import 'package:staynest/screens/hostel_details/hostel_details_screen.dart';
+import 'package:staynest/screens/hostel_reviews/hostel_reviews_screen.dart';
+import 'package:staynest/screens/payment/payment_screen.dart';
+import 'package:staynest/screens/room_selection/room_selection_screen.dart';
 
 import '../support/harness.dart';
 
@@ -23,6 +32,28 @@ void main() {
     's320': Size(320, 568),
   };
 
+  // The layout tests use one hostel with very long text. For the pictures we
+  // show the real demo hostels instead, so the screens look as they do on a phone.
+  final demo = DummyHostels.all.first;
+  final screens = <String, Widget Function()>{
+    ...allScreens,
+    'HostelDetails': () => HostelDetailsScreen(hostel: demo),
+    'RoomSelection': () => RoomSelectionScreen(hostel: demo),
+    'Booking': () => BookingScreen(hostel: demo, roomType: 'Double'),
+    'Payment': () => PaymentScreen(
+          hostel: demo,
+          roomType: 'Double',
+          studentName: 'Ayesha Khan',
+          phoneNumber: '03001234567',
+          checkInDate: '1 Jan 2027',
+        ),
+    'Reviews': () => HostelReviewsScreen(hostel: demo),
+    'AIAssistant': () => AIAssistantScreen(hostels: DummyHostels.all),
+    'AIRecommendation': () =>
+        AIRecommendationScreen(hostels: DummyHostels.all),
+    'Comparison': () => HostelComparisonScreen(hostels: DummyHostels.all),
+  };
+
   setUpAll(() async {
     await loadAppFonts();
     mockSecureStorage();
@@ -37,7 +68,7 @@ void main() {
 
   group('screenshots', () {
     var index = 0;
-    for (final screen in allScreens.entries) {
+    for (final screen in screens.entries) {
       final number = (++index).toString().padLeft(2, '0');
       for (final shot in shots.entries) {
         testWidgets('$number ${screen.key} ${shot.key}', (tester) async {

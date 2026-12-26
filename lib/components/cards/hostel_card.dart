@@ -216,9 +216,9 @@ class HostelCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final item in facilities.take(3)) _facilityChip(item),
-              if (facilities.length > 3)
-                _facilityChip('+${facilities.length - 3}'),
+              for (final item in facilities.take(2)) _facilityChip(item),
+              if (facilities.length > 2)
+                _facilityChip('+${facilities.length - 2}'),
             ],
           ),
         ],
