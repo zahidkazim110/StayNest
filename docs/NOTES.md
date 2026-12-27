@@ -1,0 +1,38 @@
+# Technical notes and version history
+
+## Location permissions
+
+The app requests location permission only when an owner chooses **Use current GPS location**. Android fine/coarse permissions and the iOS when-in-use usage description are configured in the platform manifests.
+
+Owners can also paste a Google Maps share link if they do not want to grant GPS permission.
+
+## Current persistence and integration status
+
+Owner hostel listings, room records and owner profile fields are currently stored locally with SharedPreferences. This is suitable for UI development and single-device testing; it does **not** publish a listing to other users or synchronize across devices.
+
+The discovery screen can read owner-created listings stored on the same device. A production deployment still needs the StayNest API/database, authenticated owner-to-listing ownership, cloud image storage, live booking requests and server-side availability updates. Booking requests are shared between the student and owner roles on the same device only; they reach other phones once a backend is connected.
+
+Google Maps links are stored with each listing and exposed on student hostel details for copying. Native in-app map rendering/navigation still requires the Google Maps platform configuration and API key.
+
+
+## Current functional scope
+
+This build remains a local-first demonstration. Listings, profiles, favourites and bookings are stored on the device. Payment choices are demonstrative only; the app does not collect or transfer real money. A production service still requires backend APIs, authentication, cloud synchronization, verified listing ownership, live booking workflows and payment-provider integration.
+
+## What is new in 1.5.0 (FYP-1 frontend build)
+
+- The 60-hostel dataset is gone. The app ships four demo hostels (`lib/models/dummy_hostels.dart`) with no phone numbers and no map links, so there is nothing to look up and nothing that can call out. Owners can still add their own listings.
+- Each demo hostel has an illustrated cover and room pictures in `assets/images/hostels/`. They are drawings, not photographs; replace the files with real photos of the same name to change them.
+- New look: Plus Jakarta Sans throughout, larger rounded hostel cards with picture, rating, distance and bed availability, and a parallax gallery on the hostel page.
+- Motion: first-run Welcome and Tutorial scenes, cards that rise as a list opens, springy favourite hearts, press feedback on cards, a self-drawing tick on a sent booking. All motion is switched off when the phone's "remove animations" setting is on (`lib/components/motion/motion.dart`).
+- No new features were added and no backend is involved.
+
+## What is new in 1.3.0
+
+- Hostel listings, rooms and reviews. (Version 1.5.0 replaced the bundled dataset with four demo hostels, see below.)
+- Discovery rewritten: search, city, sort, budget, room type, facilities and free-bed filters; favourites on every card.
+- Booking lifecycle: Pending, Confirmed, Declined, Cancelled. Owners approve or decline requests; approving takes a bed out of the listing and cancelling returns it.
+- My Bookings: call the hostel, open directions, cancel a booking.
+- Hostel details: Call and Open in Google Maps buttons (uses `url_launcher`), owner photos.
+- Notification centre built from the student's real bookings; settings toggles now change the app.
+
