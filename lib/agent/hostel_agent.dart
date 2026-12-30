@@ -174,8 +174,7 @@ class AgentParser {
     final refinement = previous != null &&
         !wantsReset &&
         (groups <= 1 || _refining.hasMatch(lower) || compare);
-    final base =
-        refinement ? (previous ?? AgentRequest.empty) : AgentRequest.empty;
+    final base = refinement ? previous : AgentRequest.empty;
 
     var maxBudget = budget ?? base.maxBudget;
     if (budget == null && cheaper && previousTop != null) {
@@ -687,7 +686,7 @@ class LocalHostelAgent implements HostelAgent {
           steps: steps,
           matches: const [],
           summary:
-              'No hostel that fits your other requirements costs less than ${previousTop!.hostel.name} (${formatPkr(previousTop.rent)} a month).',
+              'No hostel that fits your other requirements costs less than ${previousTop.hostel.name} (${formatPkr(previousTop.rent)} a month).',
           followUps: const ['Closest first', 'Best rated', 'Start over'],
         ),
       );
