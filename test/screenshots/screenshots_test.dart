@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:staynest/models/dummy_hostels.dart';
 import 'package:staynest/models/hostel_catalog.dart';
-import 'package:staynest/screens/ai_assistant/ai_assistant_screen.dart';
+import 'package:staynest/agent/hostel_agent.dart';
+import 'package:staynest/screens/agent/hostel_agent_screen.dart';
 import 'package:staynest/screens/ai_recommendation/ai_recommendation_screen.dart';
 import 'package:staynest/screens/booking/booking_screen.dart';
 import 'package:staynest/screens/hostel_comparison/hostel_comparison_screen.dart';
@@ -48,7 +49,22 @@ void main() {
           checkInDate: '1 Jan 2027',
         ),
     'Reviews': () => HostelReviewsScreen(hostel: demo),
-    'AIAssistant': () => AIAssistantScreen(hostels: DummyHostels.all),
+    'HostelAgent': () => HostelAgentScreen(hostels: DummyHostels.all),
+    'HostelAgentResults': () => HostelAgentScreen(
+          hostels: DummyHostels.all,
+          initialPrompt: kAgentPrompt,
+          agent: const LocalHostelAgent(stepDelay: Duration.zero),
+        ),
+    'HostelAgentAdjusted': () => HostelAgentScreen(
+          hostels: DummyHostels.all,
+          initialPrompt: 'Single room under 15000 in Islamabad',
+          agent: const LocalHostelAgent(stepDelay: Duration.zero),
+        ),
+    'HostelAgentCompare': () => HostelAgentScreen(
+          hostels: DummyHostels.all,
+          initialPrompt: 'Compare the closest hostels with AC',
+          agent: const LocalHostelAgent(stepDelay: Duration.zero),
+        ),
     'AIRecommendation': () =>
         AIRecommendationScreen(hostels: DummyHostels.all),
     'Comparison': () => HostelComparisonScreen(hostels: DummyHostels.all),

@@ -68,7 +68,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primary,
               title: const Text('Search shortcuts on Home'),
-              subtitle: const Text('Show AI picks, Saved, Compare and Assistant on the home screen'),
+              subtitle: const Text('Show the hostel agent, guided search, Saved and Compare on the home screen'),
               value: recommendationTips,
               onChanged: (value) {
                 setState(() => recommendationTips = value);
