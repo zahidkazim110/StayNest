@@ -8,7 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../models/hostel.dart';
 import '../../models/hostel_catalog.dart';
-import '../ai_assistant/ai_assistant_screen.dart';
+import '../agent/hostel_agent_screen.dart';
 import '../ai_recommendation/ai_recommendation_screen.dart';
 import '../discovery/discovery_screen.dart';
 import '../hostel_comparison/hostel_comparison_screen.dart';
@@ -114,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void openAiAssistant() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => AIAssistantScreen(hostels: hostels)),
+      MaterialPageRoute(builder: (_) => HostelAgentScreen(hostels: hostels)),
     );
   }
 
@@ -670,9 +670,9 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _toolCard(
                 icon: AppIcons.autoAwesomeRounded,
-                title: 'AI picks',
-                subtitle: 'Personalised matches',
-                onTap: openAiRecommendations,
+                title: 'Hostel agent',
+                subtitle: 'Ask in your own words',
+                onTap: openAiAssistant,
                 accent: const Color(0xFF4D9C8D),
                 tint: const Color(0xFFE1F3EF),
               ),
@@ -698,10 +698,10 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Expanded(
               child: _toolCard(
-                icon: AppIcons.chatBubbleOutlineRounded,
-                title: 'AI assistant',
-                subtitle: 'Ask a question',
-                onTap: openAiAssistant,
+                icon: AppIcons.tuneRounded,
+                title: 'Guided search',
+                subtitle: 'Pick filters, agent finds',
+                onTap: openAiRecommendations,
                 accent: const Color(0xFF087F75),
                 tint: const Color(0xFFE1F3EF),
               ),

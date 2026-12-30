@@ -8,6 +8,7 @@ A Flutter app that helps students find a hostel near campus, and helps owners ma
 
 ## For students
 
+- Ask the hostel agent in your own words, for example "single room with Wi-Fi under 25000 near H-13". It shows each step it takes (read, search, check beds, rank) and explains every pick
 - Search hostels by city, monthly budget, room type and facilities
 - Compare up to three hostels side by side
 - Pick a room, send a booking request and follow its status
@@ -30,15 +31,22 @@ flutter pub get
 flutter run
 ```
 
+## Hostel agent
+
+The agent works in steps, the way a person would: it reads the request, searches the listings, checks free beds, ranks the matches and explains them. If nothing fits, it loosens one requirement at a time and says what it changed. It asks a question when the request is too vague, and it remembers the conversation, so "cheaper options" or "closest first" build on the last answer.
+
+In this version the agent runs on the phone over the four demo hostels, with no AI service and no internet. It sits behind a small `HostelAgent` interface, so a backend agent (an LLM that calls the same search, availability and ranking tools on a server) can replace it without changing any screen.
+
 ## Project status
 
-This is the frontend, with four demo hostels. Listings and bookings are saved on the phone, so they do not reach other devices yet, and no real payment is taken. A backend is the next step.
+This is the frontend, with four demo hostels. Listings and bookings are saved on the phone, so they do not reach other devices yet, and no real payment is taken. A backend with a live AI agent is the next step.
 
 ## Code
 
 | Folder | What is in it |
 |---|---|
 | `lib/screens` | One folder for each screen or flow |
+| `lib/agent` | The hostel agent: request parser, search and ranking tools, step events |
 | `lib/components` | Shared widgets and motion |
 | `lib/models` | Data models and the demo hostels |
 | `test` | Tests, including one that takes screenshots |

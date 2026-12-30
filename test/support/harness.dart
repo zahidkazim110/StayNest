@@ -9,7 +9,8 @@ import 'package:staynest/core/utils/responsive.dart';
 import 'package:staynest/models/booking_record.dart';
 import 'package:staynest/models/hostel.dart';
 import 'package:staynest/models/user_role.dart';
-import 'package:staynest/screens/ai_assistant/ai_assistant_screen.dart';
+import 'package:staynest/agent/hostel_agent.dart';
+import 'package:staynest/screens/agent/hostel_agent_screen.dart';
 import 'package:staynest/screens/ai_recommendation/ai_recommendation_screen.dart';
 import 'package:staynest/screens/authentication/forgot_password_screen.dart';
 import 'package:staynest/screens/authentication/login_screen.dart';
@@ -65,6 +66,10 @@ const kTestHostel = Hostel(
   roomPrices: {'Single': 24000, 'Double': 18500, 'Triple': 15000},
   roomAvailability: {'Single': 1, 'Double': 3, 'Triple': 3},
 );
+
+/// A request that matches two of the test hostels, so the whole result layout
+/// (timeline, cards, follow-up chips) is drawn.
+const kAgentPrompt = 'Hostel with Wi-Fi and AC under 20000 in Islamabad';
 
 const kTestHostels = [
   kTestHostel,
@@ -174,7 +179,12 @@ final Map<String, Widget Function()> allScreens = {
   'StudentProfile': () => const StudentProfileScreen(),
   'ProfileSettings': () => const ProfileSettingsScreen(),
   'SavedHostels': () => const SavedHostelsScreen(),
-  'AIAssistant': () => const AIAssistantScreen(hostels: kTestHostels),
+  'HostelAgent': () => const HostelAgentScreen(hostels: kTestHostels),
+  'HostelAgentResults': () => const HostelAgentScreen(
+        hostels: kTestHostels,
+        initialPrompt: kAgentPrompt,
+        agent: LocalHostelAgent(stepDelay: Duration.zero),
+      ),
   'AIRecommendation': () => const AIRecommendationScreen(hostels: kTestHostels),
   'Comparison': () => const HostelComparisonScreen(hostels: kTestHostels),
   'OwnerDashboard': () => const OwnerDashboardScreen(),

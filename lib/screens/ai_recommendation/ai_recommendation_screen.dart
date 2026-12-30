@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../models/hostel.dart';
-import '../hostel_details/hostel_details_screen.dart';
-import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../components/motion/motion.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
+import '../../models/hostel.dart';
+import '../agent/hostel_agent_screen.dart';
 
+/// A short form for students who would rather tap than type. The answers are
+/// turned into one sentence and handed to the hostel agent, which then
+/// searches and explains its picks step by step.
 class AIRecommendationScreen extends StatefulWidget {
   final List<Hostel> hostels;
 
@@ -24,122 +28,72 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
 
   final List<String> facilities = ['Wi-Fi', 'Laundry', 'Mess', 'AC'];
 
-  List<_Recommendation> get recommendations {
-    final results = widget.hostels
-        .where(
-          (hostel) =>
-              hostel.area.toLowerCase().contains(selectedCity.toLowerCase()),
-        )
-        .map((hostel) {
-          int score = 35;
-          final reasons = <String>[];
-
-          reasons.add('Available in $selectedCity');
-
-          if (selectedRoom == 'Any') {
-            score += 25;
-            reasons.add('Room preference is flexible');
-          } else if (hostel.roomTypes.contains(selectedRoom)) {
-            score += 25;
-            reasons.add('$selectedRoom room available');
-          } else {
-            reasons.add('$selectedRoom room not listed');
-          }
-
-          if (hostel.monthlyRent <= maxBudget) {
-            score += 25;
-            reasons.add('Within your monthly budget');
-          } else {
-            final difference = hostel.monthlyRent - maxBudget;
-            final penalty = ((difference / maxBudget) * 25).round().clamp(
-              0,
-              25,
-            );
-            score += 25 - penalty;
-            reasons.add('Above your selected budget');
-          }
-
-          if (selectedFacilities.isEmpty) {
-            score += 15;
-            reasons.add('No specific facilities required');
-          } else {
-            int matched = 0;
-
-            for (final facility in selectedFacilities) {
-              if (hostel.facilities.contains(facility)) {
-                matched++;
-              }
-            }
-
-            score += ((matched / selectedFacilities.length) * 15).round();
-
-            if (matched > 0) {
-              reasons.add('$matched preferred facility/facilities available');
-            } else {
-              reasons.add('Preferred facilities not listed');
-            }
-          }
-
-          return _Recommendation(
-            hostel: hostel,
-            score: score.clamp(0, 100),
-            reasons: reasons,
-          );
-        })
-        .toList();
-
-    results.sort((a, b) => b.score.compareTo(a.score));
-    return results;
+  /// The sentence the agent receives, written the way a student would say it.
+  String get prompt {
+    final room = selectedRoom == 'Any' ? 'Hostel' : '$selectedRoom room';
+    final wanted = facilities.where(selectedFacilities.contains).toList();
+    final extras = wanted.isEmpty ? '' : ' with ${wanted.join(' and ')}';
+    return '$room$extras under ${maxBudget.round()} in $selectedCity';
   }
 
-  void generateRecommendations() {
-    setState(() {});
+  void askAgent() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HostelAgentScreen(
+          hostels: widget.hostels,
+          initialPrompt: prompt,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final results = recommendations;
-
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('AI Hostel Recommendations'),
-      ),
+      appBar: AppBar(title: const Text('Guided search')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppIcon(AppIcons.autoAwesomeRounded, color: Colors.white, size: 30),
-                SizedBox(height: 12),
-                Text(
-                  'Find Your Ideal Hostel',
-                  style: TextStyle(
+          Reveal(
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppIcon(
+                    AppIcons.autoAwesomeRounded,
                     color: Colors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
+                    size: 30,
                   ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Tell us your preferences and discover suitable student accommodation.',
-                  style: TextStyle(color: Colors.white, height: 1.4),
-                ),
-              ],
+                  SizedBox(height: 12),
+                  Text(
+                    'Find your ideal hostel',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Choose what matters. The agent searches the listings, checks free beds and explains every pick.',
+                    style: TextStyle(color: Colors.white, height: 1.4),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
-
-          _sectionTitle('Choose Your City'),
+          _sectionTitle('Choose your city'),
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(icon: const AppIcon(AppIcons.dropdown),
+          DropdownButtonFormField<String>(
+            icon: const AppIcon(AppIcons.dropdown),
             initialValue: selectedCity,
             decoration: _inputDecoration('Select city'),
             items: const [
@@ -152,9 +106,8 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
               }
             },
           ),
-
           const SizedBox(height: 22),
-          _sectionTitle('Maximum Monthly Budget'),
+          _sectionTitle('Maximum monthly budget'),
           Text(
             'PKR ${maxBudget.round()}',
             style: const TextStyle(
@@ -178,12 +131,12 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [Text('PKR 5,000'), Text('PKR 40,000')],
           ),
-
           const SizedBox(height: 22),
-          _sectionTitle('Preferred Room Type'),
+          _sectionTitle('Preferred room type'),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
+            runSpacing: 4,
             children: ['Any', 'Single', 'Double', 'Shared'].map((room) {
               return ChoiceChip(
                 label: Text(room),
@@ -195,9 +148,8 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
               );
             }).toList(),
           ),
-
           const SizedBox(height: 22),
-          _sectionTitle('Required Facilities'),
+          _sectionTitle('Required facilities'),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -219,14 +171,44 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
               );
             }).toList(),
           ),
-
           const SizedBox(height: 22),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'The agent will be asked',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  prompt,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.4,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           SizedBox(
             height: 52,
             child: ElevatedButton.icon(
-              onPressed: generateRecommendations,
-              icon: const AppIcon(AppIcons.autoAwesome),
-              label: const Text('Get Recommendations'),
+              onPressed: askAgent,
+              icon: const AppIcon(AppIcons.autoAwesome, color: Colors.white),
+              label: const Text('Ask the agent'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -234,147 +216,6 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-            ),
-          ),
-
-          const SizedBox(height: 28),
-          _sectionTitle('Recommended Hostels'),
-          const SizedBox(height: 5),
-          Text(
-            '${results.length} hostel(s) found in $selectedCity',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          if (results.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Text(
-                'No hostels are listed in this city yet.',
-                textAlign: TextAlign.center,
-              ),
-            )
-          else
-            ...results.map(_recommendationCard),
-        ],
-      ),
-    );
-  }
-
-  Widget _recommendationCard(_Recommendation result) {
-    final hostel = result.hostel;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  hostel.name,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${result.score}% Match',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            hostel.area,
-            style: const TextStyle(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'PKR ${hostel.monthlyRent} / month',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.primary,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Why this hostel matches:',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 6),
-          ...result.reasons.map(
-            (reason) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppIcon(
-                    AppIcons.checkCircleOutline,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      reason,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => HostelDetailsScreen(hostel: hostel),
-                  ),
-                );
-              },
-              child: const Text('View Hostel Details'),
             ),
           ),
         ],
@@ -408,16 +249,4 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
       ),
     );
   }
-}
-
-class _Recommendation {
-  final Hostel hostel;
-  final int score;
-  final List<String> reasons;
-
-  const _Recommendation({
-    required this.hostel,
-    required this.score,
-    required this.reasons,
-  });
 }

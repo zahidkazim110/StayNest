@@ -19,6 +19,14 @@ Google Maps links are stored with each listing and exposed on student hostel det
 
 This build remains a local-first demonstration. Listings, profiles, favourites and bookings are stored on the device. Payment choices are demonstrative only; the app does not collect or transfer real money. A production service still requires backend APIs, authentication, cloud synchronization, verified listing ownership, live booking workflows and payment-provider integration.
 
+## What is new in 1.6.0 (agentic hostel finder)
+
+- **Hostel agent** (`lib/screens/agent`): a chat-style screen where the student describes what they need. The agent shows its work as a timeline of tool calls: `understand_request`, `search_hostels`, `relax_constraints` (only when nothing matches), `check_availability`, `rank_hostels` and `compare_hostels` (when asked). The answer is a set of ranked cards with a fit score, reasons, one honest trade-off and a link to the hostel.
+- **Agent behaviour** (`lib/agent`): it asks a question when the request is too vague, loosens one requirement at a time (budget, then least important facility, room type, area, at most three times) and reports what it changed, remembers the conversation so follow-ups such as "Cheaper options", "Closest first", "Compare top 2" or "Any area" build on the last request, and never answers "cheaper" by raising the budget. The Stop button cancels a search part-way.
+- **Simulated for now:** the agent runs on the phone over the four demo hostels. There is no AI service, no API key and no network call. The screens only read `AgentEvent`s from the `HostelAgent` interface, so a backend agent (FastAPI + LangGraph + PostgreSQL, calling the same tools) can replace `LocalHostelAgent` without screen changes. Keep any AI key on the server, never in the app.
+- The old keyword chat (AI assistant) is removed. **AI picks** is now **Guided search**: the same budget, city, room and facility choices, turned into one sentence that is handed to the agent.
+- Tests: `test/hostel_agent_test.dart` covers the parser, the tools, relaxation and every follow-up; the agent screens are part of the six-size layout test and the screenshot job.
+
 ## What is new in 1.5.0 (FYP-1 frontend build)
 
 - The 60-hostel dataset is gone. The app ships four demo hostels (`lib/models/dummy_hostels.dart`) with no phone numbers and no map links, so there is nothing to look up and nothing that can call out. Owners can still add their own listings.
