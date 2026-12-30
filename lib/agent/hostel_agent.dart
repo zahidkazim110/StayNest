@@ -222,7 +222,8 @@ class HostelTools {
   static int rentFor(Hostel hostel, String? roomType) =>
       roomType == null ? hostel.monthlyRent : hostel.rentFor(roomType);
 
-  /// Hard filters: a hostel is kept only if it meets every requirement.
+  /// Hard filters: a hostel is kept only if it meets every requirement and
+  /// still has a free bed.
   static List<Hostel> search(List<Hostel> catalog, AgentRequest request) {
     return catalog.where((hostel) {
       final area = request.area;
@@ -238,6 +239,9 @@ class HostelTools {
       }
       final budget = request.maxBudget;
       if (budget != null && rentFor(hostel, room) > budget) return false;
+      // A hostel with no free bed cannot be booked, so it is never offered.
+      final beds = bedsFree(hostel, room);
+      if (beds != null && beds <= 0) return false;
       for (final facility in request.facilities) {
         if (!hasFacility(hostel, facility)) return false;
       }

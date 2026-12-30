@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:staynest/agent/agent_models.dart';
 import 'package:staynest/agent/hostel_agent.dart';
 import 'package:staynest/models/dummy_hostels.dart';
+import 'package:staynest/models/hostel.dart';
 
 /// The agent runs on plain data, so every behaviour here is tested without a
 /// screen: what it understands, which tools it calls, and how it recovers.
@@ -127,6 +128,27 @@ void main() {
       );
       expect(found.map((h) => h.name).toSet(),
           {'University Living Hostel', 'Green Valley Girls Hostel'});
+    });
+
+    test('search never offers a hostel that has no free bed', () {
+      const full = Hostel(
+        name: 'Full House Hostel',
+        area: 'H-13, Islamabad',
+        monthlyRent: 9000,
+        distanceKm: 0.5,
+        rating: 4.9,
+        roomTypes: {'Single'},
+        facilities: {'Wi-Fi'},
+        availableBeds: 0,
+        roomPrices: {'Single': 9000},
+        roomAvailability: {'Single': 0},
+      );
+      final found = HostelTools.search(
+        [...catalog, full],
+        const AgentRequest(maxBudget: 20000, area: 'Islamabad'),
+      );
+      expect(found.map((h) => h.name), isNot(contains('Full House Hostel')));
+      expect(found, isNotEmpty);
     });
 
     test('search uses the price of the room type asked for', () {
