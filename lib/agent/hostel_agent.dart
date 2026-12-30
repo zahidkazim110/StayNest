@@ -368,6 +368,11 @@ class HostelTools {
     int? beds,
     int cheapest,
   ) {
+    // The agent does not know who is asking, so it says when a hostel is
+    // for girls only and the student did not ask for one.
+    if (isGirlsHostel(hostel) && request.girlsOnly != true) {
+      return 'Girls only hostel';
+    }
     if (beds != null && beds <= 0) return 'No bed is free right now';
     if (beds != null && beds <= 2) {
       return 'Only $beds bed${beds == 1 ? '' : 's'} left';

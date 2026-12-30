@@ -257,6 +257,15 @@ void main() {
       expect(run.followUps, isNot(contains('Cheaper options')));
     });
 
+    test('a girls only hostel is labelled when the student did not ask', () async {
+      final run = await ask('Hostel with Wi-Fi and AC under 20000 in Islamabad');
+      final girls =
+          run.matches.firstWhere((m) => m.hostel.name.contains('Girls'));
+      expect(girls.tradeoff, 'Girls only hostel');
+      final asked = await ask('Best rated girls hostel in Islamabad');
+      expect(asked.matches.single.tradeoff, isNot('Girls only hostel'));
+    });
+
     test('girls hostel request finds the only girls hostel', () async {
       final run = await ask('Best rated girls hostel in Islamabad');
       expect(names(run), ['Green Valley Girls Hostel']);
