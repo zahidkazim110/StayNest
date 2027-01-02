@@ -199,7 +199,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   IconData _sortIcon(String option) {
     switch (option) {
       case 'Lowest price':
-        return AppIcons.currencyRupee;
+        return AppIcons.paymentsOutlined;
       case 'Highest rating':
         return AppIcons.starRounded;
       case 'Nearest':
