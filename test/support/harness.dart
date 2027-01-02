@@ -205,6 +205,15 @@ class SheetScene {
 
 Future<void> _tapText(WidgetTester tester, String text) async {
   final finder = find.text(text);
+  if (finder.evaluate().isEmpty) {
+    // Long lists build their rows lazily, so scroll until the row exists.
+    await tester.scrollUntilVisible(
+      finder.first,
+      200,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 40,
+    );
+  }
   expect(finder, findsWidgets, reason: 'Could not find "$text" to tap');
   await tester.ensureVisible(finder.first);
   await tester.pump(const Duration(milliseconds: 300));
