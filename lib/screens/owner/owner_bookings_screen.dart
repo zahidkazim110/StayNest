@@ -8,6 +8,8 @@ import '../../models/booking_actions.dart';
 import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
 import '../../models/owner_hostel.dart';
+import '../../core/theme/app_text.dart';
+import '../../components/sheets/app_sheets.dart';
 
 /// Booking requests that students sent to the owner's hostels.
 class OwnerBookingsScreen extends StatefulWidget {
@@ -80,26 +82,15 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
   }
 
   Future<void> _decline(BookingRecord booking) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Decline this request?'),
-        content: Text(
-          '${booking.studentName} will see that the ${booking.roomType} '
+    final confirmed = await showAppConfirm(
+      context,
+      title: 'Decline this request?',
+      message: '${booking.studentName} will see that the ${booking.roomType} '
           'room request was declined.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep it'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Decline'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Decline',
+      cancelLabel: 'Keep it',
+      icon: AppIcons.closeRounded,
+      destructive: true,
     );
     if (confirmed != true) return;
     await BookingStorage.updateStatus(booking.id, BookingStatus.declined);
@@ -179,15 +170,15 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 12),
       child: Column(
         children: [
-          const AppIcon(AppIcons.eventNoteRounded, size: 56),
+          const AppIcon(AppIcons.eventNoteRounded, size: AppIconSize.xl),
           const SizedBox(height: 14),
           Text(
             noRequestsAtAll
                 ? 'No booking requests yet'
                 : 'No ${_filter.toLowerCase()} requests',
             style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontSize: AppText.title,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -226,7 +217,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                 child: Text(
                   booking.studentName,
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: AppText.subtitle,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
@@ -243,7 +234,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                   status,
                   style: TextStyle(
                     color: color,
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -254,7 +245,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
           Text(
             'Ref ${booking.reference} • requested ${_formatDate(booking.createdAt)}',
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: AppText.small,
               color: AppColors.textSecondary,
             ),
           ),
@@ -277,7 +268,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
             children: [
               OutlinedButton.icon(
                 onPressed: () => Launcher.call(context, booking.phoneNumber),
-                icon: const AppIcon(AppIcons.phoneOutlined, size: 17),
+                icon: const AppIcon(AppIcons.phoneOutlined, size: AppIconSize.xs),
                 label: const Text('Call student'),
               ),
               if (status == BookingStatus.pending) ...[
@@ -311,10 +302,10 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
       padding: const EdgeInsets.only(top: 7),
       child: Row(
         children: [
-          AppIcon(icon, size: 17, color: AppColors.primary),
+          AppIcon(icon, size: AppIconSize.xs, color: AppColors.primary),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(value, style: const TextStyle(fontSize: 13)),
+            child: Text(value, style: const TextStyle(fontSize: AppText.small)),
           ),
         ],
       ),

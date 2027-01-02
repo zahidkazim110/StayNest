@@ -3,6 +3,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'hostel.dart';
+import '../core/events/app_event.dart';
+import '../core/events/app_events.dart';
 
 class HostelActivityStorage {
   static const String _favoritesKey = 'staynest_favorite_hostels';
@@ -117,12 +119,20 @@ class HostelActivityStorage {
     }
 
     await _writeList(_favoritesKey, favorites);
+    AppEvents.fire(
+      exists ? AppEventName.hostelUnsaved : AppEventName.hostelSaved,
+      {'hostel': hostel.name, 'area': hostel.area},
+    );
   }
 
   static Future<void> removeFavorite(Hostel hostel) async {
     final favorites = await getFavorites();
     favorites.removeWhere((item) => idFor(item) == idFor(hostel));
     await _writeList(_favoritesKey, favorites);
+    AppEvents.fire(
+      AppEventName.hostelUnsaved,
+      {'hostel': hostel.name, 'area': hostel.area},
+    );
   }
 
   static Future<void> addRecentlyViewed(Hostel hostel) async {
@@ -137,5 +147,9 @@ class HostelActivityStorage {
     }
 
     await _writeList(_recentKey, recent);
+    AppEvents.fire(
+      AppEventName.hostelViewed,
+      {'hostel': hostel.name, 'area': hostel.area},
+    );
   }
 }

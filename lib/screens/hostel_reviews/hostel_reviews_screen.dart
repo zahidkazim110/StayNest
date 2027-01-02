@@ -9,6 +9,9 @@ import '../../models/hostel_catalog.dart';
 import '../../models/profile_storage.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/events/app_event.dart';
+import '../../core/events/app_events.dart';
 
 class HostelReviewsScreen extends StatefulWidget {
   final Hostel hostel;
@@ -80,6 +83,10 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
     final updated = [review, ...reviews];
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_storageKey, updated.map((item) => item.encode()).toList());
+    AppEvents.fire(AppEventName.reviewSubmitted, {
+      'hostel': widget.hostel.name,
+      'rating': selectedRating,
+    });
     if (!mounted) return;
     setState(() {
       reviews = updated;
@@ -105,31 +112,31 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                   padding: const EdgeInsets.all(17),
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.hostel.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                    Text(widget.hostel.name, style: const TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     const SizedBox(height: 8),
                     Row(children: [
                       const AppIcon(AppIcons.starRounded, color: AppColors.gold),
                       const SizedBox(width: 5),
                       Text(average == null ? 'No reviews yet' : '${average.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                       const Spacer(),
-                      Text('${shown.length} review(s)', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Text('${shown.length} review(s)', style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                     ]),
                   ]),
                 ),
                 const SizedBox(height: 20),
-                const Text('Write a review', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                const Text('Write a review', style: TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Your rating', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    const Text('Your rating', style: TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                     const SizedBox(height: 5),
                     Row(children: List.generate(5, (index) => IconButton(
                       tooltip: 'Rate ${index + 1} out of 5',
                       visualDensity: VisualDensity.compact,
                       onPressed: () => setState(() => selectedRating = index + 1),
-                      icon: AppIcon(index < selectedRating ? AppIcons.starRounded : AppIcons.starOutlineRounded, color: AppColors.gold, size: 29),
+                      icon: AppIcon(index < selectedRating ? AppIcons.starRounded : AppIcons.starOutlineRounded, color: AppColors.gold, size: AppIconSize.lg),
                     ))),
                     TextField(
                       controller: commentController,
@@ -143,7 +150,7 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                   ]),
                 ),
                 const SizedBox(height: 20),
-                const Text('Student reviews', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                const Text('Student reviews', style: TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 const SizedBox(height: 10),
                 if (shown.isEmpty)
                   const Padding(padding: EdgeInsets.all(18), child: Text('No reviews yet. Be the first to share your experience.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)))
@@ -154,17 +161,17 @@ class _HostelReviewsScreenState extends State<HostelReviewsScreen> {
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        const CircleAvatar(radius: 15, backgroundColor: AppColors.primaryLight, child: AppIcon(AppIcons.person, size: 17, color: AppColors.primary)),
+                        const CircleAvatar(radius: 15, backgroundColor: AppColors.primaryLight, child: AppIcon(AppIcons.person, size: AppIconSize.xs, color: AppColors.primary)),
                         const SizedBox(width: 9),
                         Expanded(child: Text(review.author, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
-                        ...List.generate(review.rating, (_) => const AppIcon(AppIcons.starRounded, size: 14, color: AppColors.gold)),
+                        ...List.generate(review.rating, (_) => const AppIcon(AppIcons.starRounded, size: AppIconSize.xs, color: AppColors.gold)),
                       ]),
                       const SizedBox(height: 10),
-                      Text(review.comment, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textSecondary)),
+                      Text(review.comment, style: const TextStyle(fontSize: AppText.small, height: 1.4, color: AppColors.textSecondary)),
                     ]),
                   )),
                 const SizedBox(height: 8),
-                const Text('Reviews you write are saved on this phone and are not shared with other users yet.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                const Text('Reviews you write are saved on this phone and are not shared with other users yet.', textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.small, color: AppColors.textMuted)),
               ],
             ),
     );

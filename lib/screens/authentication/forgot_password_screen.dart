@@ -8,6 +8,7 @@ import '../../core/utils/validators.dart';
 import '../../models/auth_storage.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -96,14 +97,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               children: [
                 const AppIcon(
                   AppIcons.lockResetRounded,
-                  size: 64,
+                  size: AppIconSize.xl,
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 20),
                 const Text(
                   'Reset your password',
                   style: TextStyle(
-                    fontSize: 25,
+                    fontSize: AppText.display,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
@@ -112,7 +113,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const Text(
                   'Enter your registered email and choose a new password.',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     height: 1.5,
                     color: AppColors.textSecondary,
                   ),

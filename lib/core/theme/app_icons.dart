@@ -1,5 +1,29 @@
 import 'package:flutter/widgets.dart';
 
+/// The icon size scale of StayNest. Every icon in the app uses one of these
+/// sizes (the default is [md]). A test (`test/design_scale_test.dart`) fails
+/// when another size is written in `lib/`.
+class AppIconSize {
+  AppIconSize._();
+
+  /// Inside text, chips and small meta rows.
+  static const double xs = 16;
+
+  /// Buttons, list rows and inputs.
+  static const double sm = 20;
+
+  /// Default: app bars, cards and navigation.
+  static const double md = 24;
+
+  /// Feature tiles and avatars.
+  static const double lg = 32;
+
+  /// Empty states and big illustrations.
+  static const double xl = 48;
+
+  static const List<double> scale = [xs, sm, md, lg, xl];
+}
+
 /// Every icon used in StayNest, from the Phosphor icon set (MIT licensed, see
 /// `assets/fonts/LICENSE-phosphor-icons.txt`).
 ///

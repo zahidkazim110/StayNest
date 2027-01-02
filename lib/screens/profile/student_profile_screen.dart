@@ -9,6 +9,9 @@ import '../booking/my_bookings_screen.dart';
 import 'profile_settings_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
+import '../../components/sheets/app_sheets.dart';
+import '../../core/app_info.dart';
 
 class StudentProfileScreen extends StatefulWidget {
   const StudentProfileScreen({super.key});
@@ -142,7 +145,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                       backgroundColor: AppColors.primaryLight,
                       child: const AppIcon(
                         AppIcons.personRounded,
-                        size: 48,
+                        size: AppIconSize.xl,
                         color: AppColors.primary,
                       ),
                     ),
@@ -152,7 +155,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                     child: Text(
                       'Personal Information',
                       style: TextStyle(
-                        fontSize: 21,
+                        fontSize: AppText.headline,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
@@ -363,7 +366,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                   OutlinedButton.icon(
                     onPressed: _showHelpSupport,
                     icon: const AppIcon(AppIcons.supportAgentRounded),
-                    label: const Text('Help & Support'),
+                    label: const Text('Help'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       minimumSize: const Size(double.infinity, 50),
@@ -412,20 +415,43 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   }
 
   void _showHelpSupport() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Help & Support'),
-        content: const Text(
-          'Need help using StayNest?\n\n'
-          '• For booking issues, check My Bookings.\n'
-          '• For profile issues, update your information and save it.\n'
-          '• For other assistance, contact the StayNest support team.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
+    showAppSheet<void>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AppSheetHeader(
+            title: 'How StayNest works',
+            subtitle: 'Four steps from search to a confirmed bed.',
+            icon: AppIcons.infoOutline,
+          ),
+          const _HelpStep(
+            icon: AppIcons.searchRounded,
+            title: 'Find a hostel',
+            text: 'Browse from Home or Explore, or ask the Hostel agent in '
+                'your own words.',
+          ),
+          const _HelpStep(
+            icon: AppIcons.bedOutlined,
+            title: 'Choose a room',
+            text: 'Pick a room type, check the free beds and send a request.',
+          ),
+          const _HelpStep(
+            icon: AppIcons.eventAvailableRounded,
+            title: 'Wait for the answer',
+            text: 'The hostel confirms or declines. You see it in '
+                'Notifications and My Bookings.',
+          ),
+          const _HelpStep(
+            icon: AppIcons.lockOutlineRounded,
+            title: 'Your data stays with you',
+            text: 'Your profile, bookings and saved hostels are stored on '
+                'this phone only.',
+          ),
+          AppSheetActions(
+            primaryLabel: 'Got it',
+            onPrimary: () => Navigator.pop(sheetContext),
           ),
         ],
       ),
@@ -436,11 +462,11 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
     showAboutDialog(
       context: context,
       applicationName: 'StayNest',
-      applicationVersion: '1.0.0',
+      applicationVersion: AppInfo.version,
       applicationIcon: const AppIcon(
         AppIcons.homeWorkRounded,
         color: AppColors.primary,
-        size: 40,
+        size: AppIconSize.lg,
       ),
       children: const [
         Text(
@@ -449,7 +475,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
           'hostel options.',
         ),
         SizedBox(height: 12),
-        Text('Find your place. Feel at home.'),
+        Text(AppInfo.tagline),
       ],
     );
   }
@@ -462,7 +488,7 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: AppText.body,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
@@ -497,3 +523,66 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
 
 
 
+
+/// One step in the help sheet: a round icon, a title and a short text.
+class _HelpStep extends StatelessWidget {
+  const _HelpStep({
+    required this.icon,
+    required this.title,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: AppIcon(
+              icon,
+              color: AppColors.primary,
+              size: AppIconSize.sm,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: AppText.small,
+                    height: 1.45,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

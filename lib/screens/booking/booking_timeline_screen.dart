@@ -5,6 +5,7 @@ import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class BookingTimelineScreen extends StatefulWidget {
   const BookingTimelineScreen({super.key});
@@ -69,27 +70,27 @@ class _BookingTimelineScreenState extends State<BookingTimelineScreen> {
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(booking.hostelName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(booking.hostelName, style: const TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
         const SizedBox(height: 5),
-        Text('${booking.roomType} • ${booking.area}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text('${booking.roomType} • ${booking.area}', style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
         const SizedBox(height: 8),
-        Text('Current status: ${booking.normalizedStatus}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isRejected ? AppColors.error : AppColors.primary)),
+        Text('Current status: ${booking.normalizedStatus}', style: TextStyle(fontSize: AppText.small, fontWeight: FontWeight.bold, color: isRejected ? AppColors.error : AppColors.primary)),
         const Divider(height: 24),
         ...List.generate(steps.length, (index) {
           final reached = index <= activeStep;
           final last = index == steps.length - 1;
           return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(width: 24, child: Column(children: [
-              AppIcon(reached ? AppIcons.checkCircle : AppIcons.radioButtonUnchecked, size: 19, color: reached ? (isRejected && index == 2 ? AppColors.error : AppColors.success) : AppColors.textMuted),
+              AppIcon(reached ? AppIcons.checkCircle : AppIcons.radioButtonUnchecked, size: AppIconSize.sm, color: reached ? (isRejected && index == 2 ? AppColors.error : AppColors.success) : AppColors.textMuted),
               if (!last) Container(width: 2, height: 25, color: reached ? AppColors.success.withValues(alpha: 0.45) : AppColors.border),
             ])),
             const SizedBox(width: 10),
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text(steps[index], style: TextStyle(fontSize: 12, color: reached ? AppColors.textPrimary : AppColors.textMuted, fontWeight: reached ? FontWeight.w600 : FontWeight.normal))),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(steps[index], style: TextStyle(fontSize: AppText.small, color: reached ? AppColors.textPrimary : AppColors.textMuted, fontWeight: reached ? FontWeight.w600 : FontWeight.normal))),
           ]);
         }),
         const SizedBox(height: 8),
-        Text('Check-in date: ${booking.checkInDate}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        Text('Reference ${booking.reference}. The status changes when the hostel responds or you cancel.', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        Text('Check-in date: ${booking.checkInDate}', style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
+        Text('Reference ${booking.reference}. The status changes when the hostel responds or you cancel.', style: const TextStyle(fontSize: AppText.small, color: AppColors.textMuted)),
       ]),
     );
   }

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
 import '../agent/hostel_agent_screen.dart';
+import '../../core/theme/app_text.dart';
 
 /// A short form for students who would rather tap than type. The answers are
 /// turned into one sentence and handed to the hostel agent, which then
@@ -69,14 +70,14 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
                   AppIcon(
                     AppIcons.autoAwesomeRounded,
                     color: Colors.white,
-                    size: 30,
+                    size: AppIconSize.lg,
                   ),
                   SizedBox(height: 12),
                   Text(
                     'Find your ideal hostel',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 21,
+                      fontSize: AppText.headline,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -113,7 +114,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
             style: const TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.bold,
-              fontSize: 17,
+              fontSize: AppText.subtitle,
             ),
           ),
           Slider(
@@ -185,7 +186,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
                 const Text(
                   'The agent will be asked',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primaryDark,
                   ),
@@ -194,7 +195,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
                 Text(
                   prompt,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     height: 1.4,
                     color: AppColors.textPrimary,
                   ),
@@ -228,7 +229,7 @@ class _AIRecommendationScreenState extends State<AIRecommendationScreen> {
       title,
       style: const TextStyle(
         color: AppColors.textPrimary,
-        fontSize: 16,
+        fontSize: AppText.subtitle,
         fontWeight: FontWeight.bold,
       ),
     );

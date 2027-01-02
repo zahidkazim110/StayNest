@@ -5,6 +5,8 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'user_role.dart';
+import '../core/events/app_event.dart';
+import '../core/events/app_events.dart';
 
 /// Local-only credential storage used while StayNest has no backend.
 class AuthStorage {
@@ -83,6 +85,7 @@ class AuthStorage {
     if (role != null) {
       await _storage.write(key: _roleKey, value: role.name);
     }
+    AppEvents.fire(AppEventName.userSignedUp, {'role': role?.name});
   }
 
   /// True when an account with this email is already saved on this device.

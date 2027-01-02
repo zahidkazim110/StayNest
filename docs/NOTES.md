@@ -19,6 +19,15 @@ Google Maps links are stored with each listing and exposed on student hostel det
 
 This build remains a local-first demonstration. Listings, profiles, favourites and bookings are stored on the device. Payment choices are demonstrative only; the app does not collect or transfer real money. A production service still requires backend APIs, authentication, cloud synchronization, verified listing ownership, live booking workflows and payment-provider integration.
 
+## What is new in 1.7.0 (real icons, one type scale, sheets, events)
+
+- **Real icons.** The 3D picture icons are gone (`assets/icons3d` and `app_icons_3d.dart` deleted). Every icon is now a plain vector Phosphor icon through `AppIcon`: a bell for notifications, a chat bubble for messages, a heart for favourites. All icons use one size scale, `AppIconSize` (16, 20, 24, 32, 48), with 24 as the default.
+- **One font, one text scale.** Plus Jakarta Sans everywhere, sizes only from `AppText` (11, 12, 14, 16, 18, 22, 26) and weights 400 to 700. `test/design_scale_test.dart` fails the build if someone writes a raw `fontSize:`, a raw icon size, a second font family or a heavier weight.
+- **Sheets and popups.** `lib/components/sheets/app_sheets.dart` has `showAppSheet` (bottom sheet with a grab handle, keyboard-safe, calm animation, off under reduced motion) and `showAppConfirm` (one look for every confirm popup). Used for sort, filters, hostel actions, the booking review step, notification details, Help, Logout, Cancel booking, Decline and Delete hostel.
+- **Removed filler.** The Language section that did nothing, three starter notifications that were not real events, a Help dialog that pointed to a support team that does not exist, and a wrong version number in About.
+- **Events for the future backend** (`lib/core/events`): every real action fires an `AppEvent` named `object.action` (for example `hostel.saved`, `booking.requested`, `agent.asked`). Events are kept in a small on-device outbox (`EventOutbox`, at most 200) and can be sent in batches through the `EventSink` interface with `AppEvents.instance.syncTo(sink)`. No personal data is put in an event and nothing is sent anywhere yet, because there is no backend.
+- Tests: `test/app_events_test.dart`, `test/design_scale_test.dart`, `test/app_icon_test.dart`; the sheets and popups are part of the layout test (320 to 800 px wide, and text at 2x) and the screenshot job.
+
 ## What is new in 1.6.0 (agentic hostel finder)
 
 - **Hostel agent** (`lib/screens/agent`): a chat-style screen where the student describes what they need. The agent shows its work as a timeline of tool calls: `understand_request`, `search_hostels`, `relax_constraints` (only when nothing matches), `check_availability`, `rank_hostels` and `compare_hostels` (when asked). The answer is a set of ranked cards with a fit score, reasons, one honest trade-off and a link to the hostel.

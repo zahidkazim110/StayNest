@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../components/sheets/app_sheets.dart';
+import '../../core/theme/app_icons.dart';
 import '../../models/session_storage.dart';
 import 'role_selection_screen.dart';
 
@@ -8,25 +9,13 @@ import 'role_selection_screen.dart';
 /// clears the navigation history. Locally saved profile, favorites and
 /// bookings are kept on the device.
 Future<void> confirmAndLogout(BuildContext context) async {
-  final shouldLogout = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Log out'),
-      content: const Text('Are you sure you want to log out of StayNest?'),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text(
-            'Log out',
-            style: TextStyle(color: AppColors.error),
-          ),
-        ),
-      ],
-    ),
+  final shouldLogout = await showAppConfirm(
+    context,
+    title: 'Log out',
+    message: 'Are you sure you want to log out of StayNest?',
+    confirmLabel: 'Log out',
+    icon: AppIcons.logoutRounded,
+    destructive: true,
   );
 
   if (shouldLogout != true || !context.mounted) return;

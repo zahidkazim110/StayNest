@@ -18,6 +18,7 @@ import '../profile/student_profile_screen.dart';
 import '../saved_hostels/saved_hostels_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -284,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: const AppIcon(
             AppIcons.homeWorkRounded,
             color: Colors.white,
-            size: 24,
+            size: AppIconSize.md,
           ),
         ),
         const SizedBox(width: 11),
@@ -295,8 +296,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 'StayNest',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppText.title,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
                   color: AppColors.textPrimary,
                 ),
@@ -305,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 'Your student living partner',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   color: AppColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -354,7 +355,7 @@ class _HomeScreenState extends State<HomeScreen> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
           ),
-          child: AppIcon(icon, color: AppColors.textPrimary, size: 21),
+          child: AppIcon(icon, color: AppColors.textPrimary, size: AppIconSize.sm),
         ),
       ),
     );
@@ -397,10 +398,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Find a place to call home.',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 25,
+                        fontSize: AppText.display,
                         height: 1.14,
                         letterSpacing: -0.7,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -408,7 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Discover student hostels around your campus.',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.86),
-                        fontSize: 12.5,
+                        fontSize: AppText.small,
                         height: 1.45,
                       ),
                     ),
@@ -432,14 +433,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 maxLines: 1,
                                 style: TextStyle(
                                   color: AppColors.primaryDark,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: AppText.small,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               SizedBox(width: 6),
                               AppIcon(
                                 AppIcons.arrowForwardRounded,
-                                size: 15,
+                                size: AppIconSize.xs,
                                 color: AppColors.primaryDark,
                               ),
                             ],
@@ -487,7 +488,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          const AppIcon(AppIcons.searchRounded, color: AppColors.primary, size: 23),
+          const AppIcon(AppIcons.searchRounded, color: AppColors.primary, size: AppIconSize.md),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -567,7 +568,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               AppIcon(
                 AppIcons.locationOnOutlined,
-                size: 17,
+                size: AppIconSize.xs,
                 color: selected ? Colors.white : AppColors.textSecondary,
               ),
               const SizedBox(width: 6),
@@ -578,7 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: selected ? Colors.white : AppColors.textPrimary,
-                    fontSize: 13,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -630,7 +631,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Column(
                       children: [
-                        AppIcon(category.$2, color: AppColors.primary, size: 21),
+                        AppIcon(category.$2, color: AppColors.primary, size: AppIconSize.sm),
                         const SizedBox(height: 7),
                         Text(
                           category.$1,
@@ -638,7 +639,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 12,
+                            fontSize: AppText.small,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -758,7 +759,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: tint,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: AppIcon(icon, color: accent, size: 21),
+              child: AppIcon(icon, color: accent, size: AppIconSize.sm),
             ),
             const SizedBox(height: 12),
             Text(
@@ -767,8 +768,8 @@ class _HomeScreenState extends State<HomeScreen> {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontSize: AppText.body,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 3),
@@ -778,7 +779,7 @@ class _HomeScreenState extends State<HomeScreen> {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 12,
+                fontSize: AppText.small,
                 height: 1.3,
               ),
             ),
@@ -805,8 +806,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 title,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppText.subtitle,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -816,7 +817,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle,
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppText.small,
                   ),
                 ),
               ],
@@ -835,8 +836,8 @@ class _HomeScreenState extends State<HomeScreen> {
               trailing,
               style: const TextStyle(
                 color: AppColors.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontSize: AppText.small,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -860,15 +861,15 @@ class _HomeScreenState extends State<HomeScreen> {
             AppIcon(
               AppIcons.searchOffRounded,
               color: AppColors.textMuted,
-              size: 38,
+              size: AppIconSize.lg,
             ),
             SizedBox(height: 10),
             Text(
               'No hostels found',
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                fontSize: AppText.body,
               ),
             ),
             SizedBox(height: 5),
@@ -877,7 +878,7 @@ class _HomeScreenState extends State<HomeScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 12,
+                fontSize: AppText.small,
               ),
             ),
           ],
@@ -917,8 +918,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Still exploring?',
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.small,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 SizedBox(height: 3),
@@ -926,7 +927,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'See more available hostel options.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppText.small,
                   ),
                 ),
               ],
@@ -938,7 +939,7 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            icon: const AppIcon(AppIcons.arrowForwardRounded, size: 18),
+            icon: const AppIcon(AppIcons.arrowForwardRounded, size: AppIconSize.sm),
           ),
         ],
       ),

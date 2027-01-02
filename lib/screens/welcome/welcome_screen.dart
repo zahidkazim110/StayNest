@@ -10,6 +10,7 @@ import '../../core/theme/app_icons.dart';
 import '../../models/session_storage.dart';
 import '../authentication/role_selection_screen.dart';
 import '../tutorial/tutorial_screen.dart';
+import '../../core/theme/app_text.dart';
 
 /// First screen. A deep green night brightens into morning, three hostel
 /// pictures pop in one after another, then the sheet with the message and the
@@ -213,15 +214,15 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   child: const AppIcon(
                                     AppIcons.homeWorkRounded,
                                     color: AppColors.primary,
-                                    size: 24,
+                                    size: AppIconSize.md,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
                                 const Text(
                                   'StayNest',
                                   style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
+                                    fontSize: AppText.headline,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.white,
                                     letterSpacing: -0.6,
                                   ),
@@ -338,9 +339,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 const Text(
                   'Find your perfect student hostel.',
                   style: TextStyle(
-                    fontSize: 29,
+                    fontSize: AppText.display,
                     height: 1.15,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -1,
                     color: AppColors.textPrimary,
                   ),
@@ -351,7 +352,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   'affordable student accommodation in Rawalpindi and '
                   'Islamabad.',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     height: 1.6,
                     color: AppColors.textSecondary,
                   ),
@@ -373,7 +374,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     'A smarter way to find your next home.',
                     style: TextStyle(
                       color: AppColors.textMuted,
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

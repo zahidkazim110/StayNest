@@ -9,6 +9,7 @@ import '../../models/booking_storage.dart';
 import '../booking/my_bookings_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class PaymentScreen extends StatefulWidget {
   final Hostel hostel;
@@ -149,7 +150,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const Text(
             'Booking Summary',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppText.title,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
@@ -195,9 +196,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 17,
+                              fontSize: AppText.subtitle,
                               height: 1.25,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
                           ),
@@ -207,7 +208,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: AppText.small,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -236,7 +237,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const Text(
             'Choose Payment Method',
             style: TextStyle(
-              fontSize: 19,
+              fontSize: AppText.title,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
@@ -266,7 +267,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     AppIcon(
                       method['icon'] as IconData,
                       color: AppColors.primary,
-                      size: 28,
+                      size: AppIconSize.lg,
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -276,7 +277,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           Text(
                             name,
                             style: const TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
                           ),
@@ -284,7 +285,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           Text(
                             method['subtitle'] as String,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -322,7 +323,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   child: Text(
                     'Demo payment only. No real money will be transferred.',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -345,7 +346,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               child: const Text(
                 'Confirm Payment',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppText.subtitle,
                   fontWeight: FontWeight.bold,
                 ),
               ),

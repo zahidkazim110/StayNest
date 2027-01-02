@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../app_icon.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/theme/app_icons.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String text;
@@ -63,14 +65,14 @@ class PrimaryButton extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   if (icon != null) ...[
                     const SizedBox(width: 10),
-                    AppIcon(icon, size: 21),
+                    AppIcon(icon, size: AppIconSize.sm),
                   ],
                 ],
               ),

@@ -2,12 +2,31 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_icons.dart';
+import 'app_text.dart';
 
 class AppTheme {
   AppTheme._();
 
   /// Plus Jakarta Sans, bundled in assets/fonts/jakarta (SIL Open Font License).
   static const String fontFamily = 'PlusJakartaSans';
+
+  /// One text style of the type scale, in the app font.
+  static TextStyle _style(
+    double size,
+    FontWeight weight,
+    double? letterSpacing,
+    double? height, {
+    Color color = AppColors.textPrimary,
+  }) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      color: color,
+      fontSize: size,
+      fontWeight: weight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
 
   static ThemeData get lightTheme {
     final base = ThemeData(
@@ -41,59 +60,40 @@ class AppTheme {
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: 19,
+          fontSize: AppText.title,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
       ),
       primaryTextTheme: base.primaryTextTheme.apply(fontFamily: fontFamily),
       textTheme: base.textTheme.copyWith(
-        headlineLarge: const TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textPrimary,
-          fontSize: 30,
-          height: 1.15,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.8,
-        ),
-        headlineMedium: const TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textPrimary,
-          fontSize: 25,
-          height: 1.2,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
-        ),
-        titleLarge: const TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textPrimary,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
-        ),
-        titleMedium: const TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-        ),
-        bodyLarge: const TextStyle(
-          fontFamily: fontFamily,
-          color: AppColors.textPrimary,
-          fontSize: 15,
-          height: 1.5,
-        ),
-        bodyMedium: const TextStyle(
-          fontFamily: fontFamily,
+        displayLarge: _style(AppText.display, FontWeight.w700, -0.8, 1.15),
+        displayMedium: _style(AppText.display, FontWeight.w700, -0.8, 1.15),
+        displaySmall: _style(AppText.display, FontWeight.w700, -0.8, 1.15),
+        headlineLarge: _style(AppText.display, FontWeight.w700, -0.8, 1.15),
+        headlineMedium: _style(AppText.headline, FontWeight.w700, -0.5, 1.2),
+        headlineSmall: _style(AppText.title, FontWeight.w700, -0.3, 1.25),
+        titleLarge: _style(AppText.title, FontWeight.w700, -0.3, null),
+        titleMedium: _style(AppText.subtitle, FontWeight.w700, null, null),
+        titleSmall: _style(AppText.body, FontWeight.w600, null, null),
+        bodyLarge: _style(AppText.body, FontWeight.w400, null, 1.5),
+        bodyMedium: _style(
+          AppText.small,
+          FontWeight.w400,
+          null,
+          1.5,
           color: AppColors.textSecondary,
-          fontSize: 13,
-          height: 1.5,
         ),
-        labelLarge: const TextStyle(
-          fontFamily: fontFamily,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
+        bodySmall: _style(
+          AppText.caption,
+          FontWeight.w400,
+          null,
+          1.4,
+          color: AppColors.textSecondary,
         ),
+        labelLarge: _style(AppText.body, FontWeight.w700, null, null),
+        labelMedium: _style(AppText.small, FontWeight.w600, null, null),
+        labelSmall: _style(AppText.caption, FontWeight.w600, null, null),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -121,7 +121,7 @@ class AppTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 14,
+            fontSize: AppText.body,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.1,
           ),
@@ -137,7 +137,7 @@ class AppTheme {
           ),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 13,
+            fontSize: AppText.small,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -148,7 +148,7 @@ class AppTheme {
         hintStyle: const TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textMuted,
-          fontSize: 13,
+          fontSize: AppText.small,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 17,
@@ -200,7 +200,7 @@ class AppTheme {
           return TextStyle(
             fontFamily: fontFamily,
             color: selected ? AppColors.primary : AppColors.textMuted,
-            fontSize: 12,
+            fontSize: AppText.small,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           );
         }),
@@ -210,7 +210,7 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 13,
+            fontSize: AppText.small,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -224,13 +224,13 @@ class AppTheme {
         titleTextStyle: const TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
+          fontSize: AppText.title,
+          fontWeight: FontWeight.w700,
         ),
         contentTextStyle: const TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textSecondary,
-          fontSize: 14,
+          fontSize: AppText.body,
           height: 1.45,
         ),
       ),
@@ -241,7 +241,7 @@ class AppTheme {
         highlightElevation: 6,
         extendedTextStyle: const TextStyle(
           fontFamily: fontFamily,
-          fontSize: 14,
+          fontSize: AppText.body,
           fontWeight: FontWeight.w700,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -260,7 +260,7 @@ class AppTheme {
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
-          fontSize: 13,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w600,
         ),
         shape: RoundedRectangleBorder(

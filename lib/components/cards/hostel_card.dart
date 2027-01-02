@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../app_icon.dart';
 import '../motion/motion.dart';
+import '../../core/theme/app_text.dart';
 
 /// A hostel in a list: a big picture, the essentials and one clear tap target.
 class HostelCard extends StatelessWidget {
@@ -180,9 +181,9 @@ class HostelCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 17,
+            fontSize: AppText.subtitle,
             height: 1.25,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
             color: AppColors.textPrimary,
           ),
@@ -192,7 +193,7 @@ class HostelCard extends StatelessWidget {
           children: [
             const AppIcon(
               AppIcons.locationOnOutlined,
-              size: 16,
+              size: AppIconSize.xs,
               color: AppColors.textSecondary,
             ),
             const SizedBox(width: 5),
@@ -203,7 +204,7 @@ class HostelCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 13,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -235,8 +236,8 @@ class HostelCard extends StatelessWidget {
                   maxLines: 1,
                   style: const TextStyle(
                     color: AppColors.primary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.title,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -253,7 +254,7 @@ class HostelCard extends StatelessWidget {
               child: const AppIcon(
                 AppIcons.arrowForwardRounded,
                 color: Colors.white,
-                size: 19,
+                size: AppIconSize.sm,
               ),
             ),
           ],
@@ -295,8 +296,8 @@ class HostelCard extends StatelessWidget {
                     : '$beds beds free',
             style: TextStyle(
               color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontSize: AppText.small,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -315,7 +316,7 @@ class HostelCard extends StatelessWidget {
         '${distanceKm.toStringAsFixed(1)} km from campus',
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 12,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -333,7 +334,7 @@ class HostelCard extends StatelessWidget {
         label,
         style: const TextStyle(
           color: AppColors.textSecondary,
-          fontSize: 12,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -350,14 +351,14 @@ class HostelCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AppIcon(AppIcons.starRounded, color: AppColors.gold, size: 14),
+          const AppIcon(AppIcons.starRounded, color: AppColors.gold, size: AppIconSize.xs),
           const SizedBox(width: 4),
           Text(
             rating > 0 ? rating.toStringAsFixed(1) : 'New',
             style: const TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontSize: AppText.small,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -385,7 +386,7 @@ class HostelCard extends StatelessWidget {
           child: const AppIcon(
             AppIcons.apartmentRounded,
             color: AppColors.primary,
-            size: 34,
+            size: AppIconSize.lg,
           ),
         ),
       ),

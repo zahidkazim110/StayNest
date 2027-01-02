@@ -7,6 +7,7 @@ import '../hostel_details/hostel_details_screen.dart';
 import '../discovery/discovery_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class SavedHostelsScreen extends StatefulWidget {
   const SavedHostelsScreen({super.key});
@@ -84,7 +85,7 @@ class _SavedHostelsScreenState extends State<SavedHostelsScreen> {
             child: Text(
               title,
               style: const TextStyle(
-                fontSize: 19,
+                fontSize: AppText.title,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
@@ -167,7 +168,7 @@ class _SavedHostelsScreenState extends State<SavedHostelsScreen> {
                   )
                 : const AppIcon(
                     AppIcons.arrowForwardIosRounded,
-                    size: 16,
+                    size: AppIconSize.xs,
                     color: AppColors.primary,
                   ),
             onTap: () => _openHostel(hostel),

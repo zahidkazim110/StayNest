@@ -15,6 +15,7 @@ import 'signup_screen.dart';
 import 'forgot_password_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class LoginScreen extends StatefulWidget {
   final UserRole selectedRole;
@@ -130,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
         label,
         style: const TextStyle(
           color: AppColors.textPrimary,
-          fontSize: 13,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.1,
         ),
@@ -161,7 +162,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     side: const BorderSide(color: AppColors.border),
                     fixedSize: const Size(44, 44),
                   ),
-                  icon: const AppIcon(AppIcons.arrowBackRounded, size: 20),
+                  icon: const AppIcon(AppIcons.arrowBackRounded, size: AppIconSize.sm),
                 )),
                 const SizedBox(height: 24),
                 Center(
@@ -186,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const AppIcon(
                       AppIcons.homeWorkRounded,
                       color: Colors.white,
-                      size: 34,
+                      size: AppIconSize.lg,
                     ),
                   ),
                 ),
@@ -196,8 +197,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     'StayNest',
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 25,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.display,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.7,
                     ),
                   ),
@@ -227,9 +228,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             : 'Student Sign In',
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 25,
+                          fontSize: AppText.display,
                           height: 1.15,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.7,
                         ),
                       ),
@@ -240,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             : 'Continue your search for a place that feels like home.',
                         style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 13,
+                          fontSize: AppText.small,
                           height: 1.55,
                         ),
                       ),
@@ -316,7 +317,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             'Forgot password?',
                             style: TextStyle(
                               color: AppColors.primary,
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -341,8 +342,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               'NEW TO STAYNEST?',
                               style: TextStyle(
                                 color: AppColors.textMuted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                                fontSize: AppText.caption,
+                                fontWeight: FontWeight.w700,
                                 letterSpacing: 1,
                               ),
                             ),
@@ -359,7 +360,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             "Don't have an account?",
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 13,
+                              fontSize: AppText.small,
                             ),
                           ),
                           Semantics(identifier: 'link_create_account', child: TextButton(
@@ -375,8 +376,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               'Create account',
                               style: TextStyle(
                                 color: AppColors.primary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
+                                fontSize: AppText.body,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           )),
@@ -393,7 +394,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       AppIcon(
                         AppIcons.shieldOutlined,
                         color: AppColors.success,
-                        size: 15,
+                        size: AppIconSize.xs,
                       ),
                       SizedBox(width: 6),
                       Flexible(
@@ -402,7 +403,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.textMuted,
-                            fontSize: 12,
+                            fontSize: AppText.small,
                           ),
                         ),
                       ),

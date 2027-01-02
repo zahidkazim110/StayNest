@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
 import '../booking/booking_screen.dart';
+import '../../core/theme/app_text.dart';
 
 /// Picture that shows what a room type looks like. These are bundled
 /// illustrations, not photographs of a particular room.
@@ -62,9 +63,9 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                         widget.hostel.name,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 22,
+                          fontSize: AppText.headline,
                           height: 1.2,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
                         ),
                       ),
@@ -77,7 +78,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                             child: AppIcon(
                               AppIcons.locationOnRounded,
                               color: AppColors.primary,
-                              size: 15,
+                              size: AppIconSize.xs,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -86,7 +87,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                               widget.hostel.area,
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 13,
+                                fontSize: AppText.small,
                                 height: 1.4,
                               ),
                             ),
@@ -101,8 +102,8 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                   'Available Room Types',
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.subtitle,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -223,8 +224,8 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontSize: AppText.subtitle,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -236,7 +237,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                               text: ' / month',
                               style: TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 12,
+                                fontSize: AppText.small,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -244,8 +245,8 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                         ),
                         style: const TextStyle(
                           color: AppColors.primary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontSize: AppText.body,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -264,7 +265,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: statusColor,
-                            fontSize: 11.5,
+                            fontSize: AppText.caption,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -293,7 +294,7 @@ class _RoomSelectionScreenState extends State<RoomSelectionScreen> {
                     child: const AppIcon(
                       AppIcons.checkRounded,
                       color: Colors.white,
-                      size: 15,
+                      size: AppIconSize.xs,
                     ),
                   ),
                 ),

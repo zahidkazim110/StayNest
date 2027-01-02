@@ -10,6 +10,10 @@ import '../room_selection/room_selection_screen.dart';
 import '../hostel_reviews/hostel_reviews_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
+import '../../components/sheets/app_sheets.dart';
+import '../../core/events/app_event.dart';
+import '../../core/events/app_events.dart';
 
 class HostelDetailsScreen extends StatelessWidget {
   final Hostel hostel;
@@ -52,14 +56,30 @@ class HostelDetailsScreen extends StatelessWidget {
                   icon: const AppIcon(
                     AppIcons.arrowBackRounded,
                     color: AppColors.textPrimary,
-                    size: 22,
+                    size: AppIconSize.md,
                   ),
                 ),
               ),
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Material(
+                  color: Colors.white.withValues(alpha: 0.94),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'More options',
+                    onPressed: () => _showActions(context),
+                    icon: const AppIcon(
+                      AppIcons.moreVertical,
+                      color: AppColors.textPrimary,
+                      size: AppIconSize.md,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8, right: 12),
                 child: FavoriteButton(hostel: hostel),
               ),
             ],
@@ -95,7 +115,7 @@ class HostelDetailsScreen extends StatelessWidget {
                       ? hostel.description!
                       : '${hostel.name} is a student accommodation option located in ${hostel.area}. Explore the available room types and facilities before making your booking.',
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     height: 1.7,
                     color: AppColors.textSecondary,
                   ),
@@ -149,8 +169,8 @@ class HostelDetailsScreen extends StatelessWidget {
         Text(
           hostel.name,
           style: const TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w800,
+            fontSize: AppText.headline,
+            fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
@@ -160,14 +180,14 @@ class HostelDetailsScreen extends StatelessWidget {
             const AppIcon(
               AppIcons.locationOnOutlined,
               color: AppColors.primary,
-              size: 19,
+              size: AppIconSize.sm,
             ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(
                 hostel.area,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.small,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -220,7 +240,7 @@ class HostelDetailsScreen extends StatelessWidget {
                 Text(
                   'Monthly Rent',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -228,7 +248,7 @@ class HostelDetailsScreen extends StatelessWidget {
                 Text(
                   'Accommodation price',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -239,8 +259,8 @@ class HostelDetailsScreen extends StatelessWidget {
             formattedRent,
             style: const TextStyle(
               color: AppColors.primary,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontSize: AppText.title,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -253,7 +273,7 @@ class HostelDetailsScreen extends StatelessWidget {
       title,
       style: const TextStyle(
         color: AppColors.textPrimary,
-        fontSize: 18,
+        fontSize: AppText.title,
         fontWeight: FontWeight.bold,
       ),
     );
@@ -281,7 +301,7 @@ class HostelDetailsScreen extends StatelessWidget {
               const AppIcon(
                 AppIcons.bedOutlined,
                 color: AppColors.primary,
-                size: 18,
+                size: AppIconSize.sm,
               ),
               const SizedBox(width: 7),
               Text(
@@ -289,7 +309,7 @@ class HostelDetailsScreen extends StatelessWidget {
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
-                  fontSize: 12,
+                  fontSize: AppText.small,
                 ),
               ),
             ],
@@ -321,14 +341,14 @@ class HostelDetailsScreen extends StatelessWidget {
               const AppIcon(
                 AppIcons.checkCircleOutline,
                 color: AppColors.success,
-                size: 17,
+                size: AppIconSize.xs,
               ),
               const SizedBox(width: 7),
               Text(
                 facility,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -370,7 +390,7 @@ class HostelDetailsScreen extends StatelessWidget {
                   'Hostel Address',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppText.small,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -379,21 +399,21 @@ class HostelDetailsScreen extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                    fontSize: AppText.small,
                   ),
                 ),
                 if (hostel.contactPhone?.isNotEmpty == true) ...[
                   const SizedBox(height: 7),
                   Text(
                     'Hostel contact: ${hostel.contactPhone}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary),
                   ),
                 ],
                 if (hostel.availableBeds != null) ...[
                   const SizedBox(height: 5),
                   Text(
                     '${hostel.availableBeds} beds currently available',
-                    style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: AppText.small, color: AppColors.success, fontWeight: FontWeight.w600),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -402,19 +422,24 @@ class HostelDetailsScreen extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     OutlinedButton.icon(
-                      onPressed: () => Launcher.openMap(
-                        context,
-                        url: hostel.googleMapsUrl,
-                        query: '${hostel.name}, ${hostel.area}',
-                      ),
-                      icon: const AppIcon(AppIcons.mapOutlined, size: 17),
+                      onPressed: () {
+                        AppEvents.fire(AppEventName.hostelMapOpened, {
+                          'hostel': hostel.name,
+                        });
+                        Launcher.openMap(
+                          context,
+                          url: hostel.googleMapsUrl,
+                          query: '${hostel.name}, ${hostel.area}',
+                        );
+                      },
+                      icon: const AppIcon(AppIcons.mapOutlined, size: AppIconSize.xs),
                       label: const Text('Open in Google Maps'),
                     ),
                     if (hostel.contactPhone?.isNotEmpty == true)
                       OutlinedButton.icon(
                         onPressed: () =>
                             Launcher.call(context, hostel.contactPhone),
-                        icon: const AppIcon(AppIcons.phoneOutlined, size: 17),
+                        icon: const AppIcon(AppIcons.phoneOutlined, size: AppIconSize.xs),
                         label: const Text('Call hostel'),
                       ),
                   ],
@@ -438,15 +463,86 @@ class HostelDetailsScreen extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppIcon(icon, color: iconColor, size: 17),
+          AppIcon(icon, color: iconColor, size: AppIconSize.xs),
           const SizedBox(width: 5),
           Text(
             label,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: AppText.small,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The "more" sheet: the things to do with this hostel besides booking.
+  void _showActions(BuildContext context) {
+    showAppSheet<void>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHeader(
+            title: hostel.name,
+            subtitle: hostel.area,
+            icon: AppIcons.homeWorkRounded,
+          ),
+          AppSheetOption(
+            icon: AppIcons.mapOutlined,
+            label: 'Open in Google Maps',
+            description: 'See the location and get directions.',
+            onTap: () {
+              Navigator.pop(sheetContext);
+              AppEvents.fire(AppEventName.hostelMapOpened, {
+                'hostel': hostel.name,
+              });
+              Launcher.openMap(
+                context,
+                url: hostel.googleMapsUrl,
+                query: '${hostel.name}, ${hostel.area}',
+              );
+            },
+          ),
+          AppSheetOption(
+            icon: AppIcons.rateReviewOutlined,
+            label: 'Reviews and ratings',
+            description: 'Read what students say or write your own.',
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => HostelReviewsScreen(hostel: hostel),
+                ),
+              );
+            },
+          ),
+          if (hostel.contactPhone?.isNotEmpty == true)
+            AppSheetOption(
+              icon: AppIcons.phoneOutlined,
+              label: 'Call hostel',
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Launcher.call(context, hostel.contactPhone);
+              },
+            ),
+          AppSheetOption(
+            icon: AppIcons.bedOutlined,
+            label: 'Choose a room and book',
+            description: 'Pick a room type and send a request.',
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => RoomSelectionScreen(hostel: hostel),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -493,10 +589,10 @@ class HostelDetailsScreen extends StatelessWidget {
               children: [
                 Text(
                   'Book Now',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppText.body),
                 ),
                 SizedBox(width: 9),
-                AppIcon(AppIcons.arrowForwardRounded, size: 19),
+                AppIcon(AppIcons.arrowForwardRounded, size: AppIconSize.sm),
               ],
             ),
           ),
@@ -574,7 +670,7 @@ class _GalleryState extends State<_Gallery> {
       alignment: Alignment.center,
       child: const AppIcon(
         AppIcons.apartmentRounded,
-        size: 72,
+        size: AppIconSize.xl,
         color: AppColors.primary,
       ),
     );

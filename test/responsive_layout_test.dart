@@ -79,6 +79,36 @@ void main() {
     }
   });
 
+  group('sheets and popups do not overflow', () {
+    final sizes = {
+      'small phone': testSizes['small phone 320x568']!,
+      'phone': testSizes['phone 360x800']!,
+      'large phone': testSizes['large phone 412x915']!,
+      'tablet portrait': testSizes['tablet portrait 800x1280']!,
+    };
+    for (final scene in sheetScenes.entries) {
+      for (final size in sizes.entries) {
+        for (final textScale in [1.0, 2.0]) {
+          if (textScale > 1 && size.key != 'small phone' && size.key != 'phone') {
+            continue;
+          }
+          testWidgets('${scene.key} @ ${size.key} text x$textScale',
+              (tester) async {
+            setScreen(tester, size.value, textScale: textScale);
+            await _expectNoLayoutErrors(tester, () async {
+              await tester.pumpWidget(testApp(scene.value.screen()));
+              await settle(tester);
+              await scene.value.open(tester);
+              await settle(tester);
+              await settle(tester);
+            });
+            await tester.pumpWidget(const SizedBox.shrink());
+          });
+        }
+      }
+    }
+  });
+
   group('adaptive layout', () {
     testWidgets('Discovery shows one column on a phone', (tester) async {
       setScreen(tester, const Size(360, 800));
