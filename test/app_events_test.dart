@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:staynest/core/events/app_event.dart';
@@ -151,8 +149,8 @@ void main() {
         monthlyRent: 17500,
         rating: 4.5,
         distanceKm: 1.5,
-        facilities: ['Wi-Fi'],
-        roomTypes: ['Single'],
+        facilities: {'Wi-Fi'},
+        roomTypes: {'Single'},
       );
 
       await HostelActivityStorage.toggleFavorite(hostel);
