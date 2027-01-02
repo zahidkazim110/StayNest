@@ -13,7 +13,7 @@ class FavoriteButton extends StatefulWidget {
   const FavoriteButton({
     super.key,
     required this.hostel,
-    this.size = 23,
+    this.size = AppIconSize.md,
   });
 
   @override

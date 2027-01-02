@@ -9,6 +9,7 @@ import '../../components/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
+import '../../core/theme/app_text.dart';
 
 /// The round sparkle mark that stands for the agent.
 class AgentAvatar extends StatelessWidget {
@@ -124,7 +125,7 @@ class _StepRow extends StatelessWidget {
                           step.title,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 14,
+                            fontSize: AppText.body,
                             color: AppColors.textPrimary,
                             height: 1.25,
                           ),
@@ -138,7 +139,7 @@ class _StepRow extends StatelessWidget {
                           child: Text(
                             step.input!,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               color: AppColors.textSecondary,
                               height: 1.35,
                             ),
@@ -150,7 +151,7 @@ class _StepRow extends StatelessWidget {
                           child: Text(
                             step.result!,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: AppText.small,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
                               height: 1.35,
@@ -200,7 +201,7 @@ class _StepNode extends StatelessWidget {
         alignment: Alignment.center,
         child: const AppIcon(
           AppIcons.closeRounded,
-          size: 12,
+          size: AppIconSize.xs,
           color: AppColors.textSecondary,
         ),
       );
@@ -334,7 +335,7 @@ class _ToolChip extends StatelessWidget {
         child: Text(
           tool,
           style: const TextStyle(
-            fontSize: 11,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.2,
             color: AppColors.textSecondary,
@@ -361,7 +362,7 @@ class _TagPill extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: 12,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w600,
           color: AppColors.primaryDark,
           height: 1.2,
@@ -397,7 +398,7 @@ class AgentResultView extends StatelessWidget {
         Text(
           run.summary,
           style: const TextStyle(
-            fontSize: 14.5,
+            fontSize: AppText.body,
             height: 1.45,
             color: AppColors.textPrimary,
           ),
@@ -407,7 +408,7 @@ class AgentResultView extends StatelessWidget {
           Text(
             run.question!,
             style: const TextStyle(
-              fontSize: 14.5,
+              fontSize: AppText.body,
               height: 1.45,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -438,7 +439,7 @@ class AgentResultView extends StatelessWidget {
               onPressed: onCompare,
               icon: const AppIcon(
                 AppIcons.compareArrowsRounded,
-                size: 18,
+                size: AppIconSize.sm,
                 color: AppColors.primary,
               ),
               label: const Text('Open side-by-side comparison'),
@@ -490,7 +491,7 @@ class _Notice extends StatelessWidget {
             padding: EdgeInsets.only(top: 1),
             child: AppIcon(
               AppIcons.infoOutlineRounded,
-              size: 18,
+              size: AppIconSize.sm,
               color: Color(0xFFB07A1F),
             ),
           ),
@@ -503,7 +504,7 @@ class _Notice extends StatelessWidget {
                   'I had to adjust your request',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: AppText.small,
                     color: Color(0xFF7A5A1E),
                   ),
                 ),
@@ -513,7 +514,7 @@ class _Notice extends StatelessWidget {
                     child: Text(
                       line,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.small,
                         height: 1.35,
                         color: Color(0xFF7A5A1E),
                       ),
@@ -548,7 +549,7 @@ class _FollowUpChip extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: AppText.small,
             fontWeight: FontWeight.w600,
             color: AppColors.primary,
             height: 1.2,
@@ -618,8 +619,8 @@ class AgentMatchCard extends StatelessWidget {
                     Text(
                       hostel.name,
                       style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppText.body,
                         height: 1.25,
                         color: AppColors.textPrimary,
                       ),
@@ -628,7 +629,7 @@ class AgentMatchCard extends StatelessWidget {
                     Text(
                       hostel.area,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         height: 1.3,
                         color: AppColors.textSecondary,
                       ),
@@ -645,15 +646,15 @@ class AgentMatchCard extends StatelessWidget {
                 TextSpan(
                   text: formatPkr(match.rent),
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    fontSize: AppText.subtitle,
                     color: AppColors.primary,
                   ),
                 ),
                 const TextSpan(
                   text: ' / month',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -673,7 +674,7 @@ class AgentMatchCard extends StatelessWidget {
                     padding: EdgeInsets.only(top: 2),
                     child: AppIcon(
                       AppIcons.checkCircleRounded,
-                      size: 16,
+                      size: AppIconSize.xs,
                       color: AppColors.success,
                     ),
                   ),
@@ -682,7 +683,7 @@ class AgentMatchCard extends StatelessWidget {
                     child: Text(
                       reason,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.small,
                         height: 1.35,
                         color: AppColors.textPrimary,
                       ),
@@ -701,7 +702,7 @@ class AgentMatchCard extends StatelessWidget {
                     padding: EdgeInsets.only(top: 2),
                     child: AppIcon(
                       AppIcons.infoOutlineRounded,
-                      size: 16,
+                      size: AppIconSize.xs,
                       color: Color(0xFFB07A1F),
                     ),
                   ),
@@ -710,7 +711,7 @@ class AgentMatchCard extends StatelessWidget {
                     child: Text(
                       match.tradeoff!,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.small,
                         height: 1.35,
                         color: Color(0xFF7A5A1E),
                       ),
@@ -763,7 +764,7 @@ class _SmallBadge extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 11.5,
+          fontSize: AppText.caption,
           fontWeight: FontWeight.w700,
           color: foreground,
           height: 1.2,

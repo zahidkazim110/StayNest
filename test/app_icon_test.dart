@@ -2,65 +2,64 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:staynest/components/app_icon.dart';
 import 'package:staynest/core/theme/app_icons.dart';
-import 'package:staynest/core/theme/app_icons_3d.dart';
 
 Widget _host(Widget child) {
   return MaterialApp(home: Scaffold(body: Center(child: child)));
 }
 
 void main() {
-  testWidgets('object icons render as 3D images', (tester) async {
-    await tester.pumpWidget(
-      _host(const AppIcon(AppIcons.apartmentRounded, size: 32)),
-    );
-
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.byType(Icon), findsNothing);
-  });
-
-  testWidgets('controls without a 3D version stay vector icons',
+  testWidgets('every icon is a plain vector icon, never a picture',
       (tester) async {
-    await tester.pumpWidget(_host(const AppIcon(AppIcons.arrowBackRounded)));
-
-    expect(find.byType(Icon), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
-  });
-
-  testWidgets('grey or white tints keep the vector icon', (tester) async {
     await tester.pumpWidget(
       _host(
         const Column(
           children: [
+            AppIcon(AppIcons.notificationsNoneRounded),
+            AppIcon(AppIcons.favorite, color: Color(0xFFE5484D)),
+            AppIcon(AppIcons.apartmentRounded, color: Color(0xFF087F75)),
             AppIcon(AppIcons.starRounded, color: Colors.grey),
-            AppIcon(AppIcons.starRounded, color: Colors.white),
+            AppIcon(AppIcons.arrowBackRounded),
           ],
         ),
       ),
     );
 
-    expect(find.byType(Icon), findsNWidgets(2));
+    expect(find.byType(Icon), findsNWidgets(5));
     expect(find.byType(Image), findsNothing);
   });
 
-  testWidgets('outline star and heart stay vector icons', (tester) async {
+  testWidgets('the size defaults to the medium step of the scale',
+      (tester) async {
+    await tester.pumpWidget(_host(const AppIcon(AppIcons.homeRounded)));
+
+    final icon = tester.widget<Icon>(find.byType(Icon));
+    expect(icon.size, AppIconSize.md);
+  });
+
+  testWidgets('an explicit size is kept', (tester) async {
     await tester.pumpWidget(
-      _host(
-        const Column(
-          children: [
-            AppIcon(AppIcons.starOutlineRounded),
-            AppIcon(AppIcons.favoriteBorder),
-          ],
-        ),
-      ),
+      _host(const AppIcon(AppIcons.homeRounded, size: AppIconSize.lg)),
     );
 
-    expect(find.byType(Icon), findsNWidgets(2));
-    expect(find.byType(Image), findsNothing);
+    final icon = tester.widget<Icon>(find.byType(Icon));
+    expect(icon.size, AppIconSize.lg);
   });
 
-  test('3D asset lookup', () {
-    expect(AppIcons3D.assetFor(AppIcons.starRounded), 'assets/icons3d/star.png');
-    expect(AppIcons3D.assetFor(AppIcons.starOutlineRounded), isNull);
-    expect(AppIcons3D.assetFor(AppIcons.arrowBackRounded), isNull);
+  test('notifications, messages and favourites have their own icons', () {
+    final bell = AppIcons.notificationsNoneRounded;
+    final chat = AppIcons.chatBubbleOutlineRounded;
+    final heart = AppIcons.favorite;
+
+    expect(bell.codePoint, isNot(chat.codePoint));
+    expect(bell.codePoint, isNot(heart.codePoint));
+    expect(chat.codePoint, isNot(heart.codePoint));
+  });
+
+  test('the icon size scale grows step by step', () {
+    final scale = AppIconSize.scale;
+    for (var i = 1; i < scale.length; i++) {
+      expect(scale[i], greaterThan(scale[i - 1]));
+    }
+    expect(scale, contains(AppIconSize.md));
   });
 }

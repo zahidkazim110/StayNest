@@ -13,6 +13,7 @@ import 'owner_analytics_screen.dart';
 import 'owner_hostel_screens.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
@@ -86,10 +87,10 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
                 const Text('Welcome back!', style: TextStyle(
-                  fontSize: 25, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  fontSize: AppText.display, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                 const SizedBox(height: 6),
                 const Text('Your property management workspace',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                 const SizedBox(height: 22),
                 Container(
                   padding: const EdgeInsets.all(18),
@@ -100,14 +101,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     borderRadius: BorderRadius.circular(20)),
                   child: Row(children: [
                     const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Your properties', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      Text('Your properties', style: TextStyle(color: Colors.white70, fontSize: AppText.small)),
                       SizedBox(height: 6),
                       Text('Manage your hostels\nfrom one place',
-                        style: TextStyle(color: Colors.white, fontSize: 19, height: 1.25, fontWeight: FontWeight.bold)),
+                        style: TextStyle(color: Colors.white, fontSize: AppText.title, height: 1.25, fontWeight: FontWeight.bold)),
                     ])),
                     Container(padding: const EdgeInsets.all(15),
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), shape: BoxShape.circle),
-                      child: const AppIcon(AppIcons.apartmentRounded, size: 31, color: Colors.white)),
+                      child: const AppIcon(AppIcons.apartmentRounded, size: AppIconSize.lg, color: Colors.white)),
                   ]),
                 ),
                 const SizedBox(height: 23),
@@ -164,11 +165,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(15)),
                   child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    AppIcon(AppIcons.infoOutlineRounded, color: AppColors.primary, size: 19),
+                    AppIcon(AppIcons.infoOutlineRounded, color: AppColors.primary, size: AppIconSize.sm),
                     SizedBox(width: 9),
                     Expanded(child: Text(
                       'Your listings, room availability and booking requests are saved on this device. Students using this phone can see your hostels and send requests; sharing them with other phones needs the StayNest backend.',
-                      style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary))),
+                      style: TextStyle(fontSize: AppText.small, height: 1.45, color: AppColors.textSecondary))),
                   ]),
                 ),
               ],
@@ -185,7 +186,7 @@ class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
   @override
   Widget build(BuildContext context) => Text(text,
-    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary));
+    style: const TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary));
 }
 
 class _StatCard extends StatelessWidget {
@@ -196,7 +197,7 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const valueStyle = TextStyle(
-      fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.6,
+      fontSize: AppText.headline, fontWeight: FontWeight.w700, letterSpacing: -0.6,
       color: AppColors.textPrimary);
     final number = int.tryParse(value);
     return Container(
@@ -212,14 +213,14 @@ class _StatCard extends StatelessWidget {
         Container(
           height: 36, width: 36,
           decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-          child: AppIcon(icon, color: AppColors.primary, size: 20)),
+          child: AppIcon(icon, color: AppColors.primary, size: AppIconSize.sm)),
         const SizedBox(height: 10),
         if (number == null)
           Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle)
         else
           CountUp(value: number, style: valueStyle),
         Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
       ]),
     );
   }
@@ -244,10 +245,10 @@ class _ActionTile extends StatelessWidget {
       side: const BorderSide(color: AppColors.border)),
     child: ListTile(
       onTap: onTap,
-      leading: AppIcon(icon, color: AppColors.primary, size: 25),
+      leading: AppIcon(icon, color: AppColors.primary, size: AppIconSize.md),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
-      trailing: const AppIcon(AppIcons.arrowForwardIosRounded, size: 14, color: AppColors.textSecondary),
+      subtitle: Text(subtitle, style: const TextStyle(fontSize: AppText.small)),
+      trailing: const AppIcon(AppIcons.arrowForwardIosRounded, size: AppIconSize.xs, color: AppColors.textSecondary),
     ),
     ),
   );

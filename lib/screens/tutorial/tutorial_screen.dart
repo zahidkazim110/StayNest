@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/session_storage.dart';
 import '../authentication/role_selection_screen.dart';
+import '../../core/theme/app_text.dart';
 
 const String _imgDir = 'assets/images/hostels/';
 
@@ -159,7 +160,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
             child: const AppIcon(
               AppIcons.homeWorkRounded,
               color: AppColors.primary,
-              size: 20,
+              size: AppIconSize.sm,
             ),
           ),
           const SizedBox(width: 10),
@@ -167,8 +168,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
             'StayNest',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
+              fontSize: AppText.title,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.4,
             ),
           ),
@@ -183,7 +184,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
               ),
               child: const Text(
                 'Skip',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body),
               ),
             ),
           ),
@@ -234,9 +235,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         page.title,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 30,
+                          fontSize: AppText.display,
                           height: 1.14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.9,
                         ),
                       ),
@@ -245,7 +246,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                         page.description,
                         style: const TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           height: 1.6,
                         ),
                       ),
@@ -326,7 +327,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 15,
+                                  fontSize: AppText.body,
                                 ),
                               ),
                             ),
@@ -501,7 +502,7 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
             style: TextStyle(
               color: on ? Colors.white : AppColors.primaryDark,
               fontWeight: FontWeight.w700,
-              fontSize: 13,
+              fontSize: AppText.small,
             ),
           ),
         ),
@@ -536,7 +537,7 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
                   'Monthly budget',
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -545,8 +546,8 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
                   'Rs ${_grouped(amount)}',
                   style: const TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.display,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -1,
                   ),
                 ),
@@ -678,7 +679,7 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
               child: const AppIcon(
                 AppIcons.locationOnRounded,
                 color: AppColors.primary,
-                size: 24,
+                size: AppIconSize.md,
               ),
             ),
           ),
@@ -709,7 +710,7 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
                     AppIcon(
                       AppIcons.locationOnRounded,
                       color: AppColors.primary,
-                      size: 20,
+                      size: AppIconSize.sm,
                     ),
                     SizedBox(width: 8),
                     Column(
@@ -720,15 +721,15 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
                           'H-13, Islamabad',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            fontSize: AppText.body,
                           ),
                         ),
                         Text(
                           '0.8 km from campus',
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 12,
+                            fontSize: AppText.small,
                           ),
                         ),
                       ],
@@ -818,15 +819,15 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
                             'Booking request sent',
                             style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              fontSize: AppText.body,
                             ),
                           ),
                           Text(
                             'Scholars Inn',
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 12,
+                              fontSize: AppText.small,
                             ),
                           ),
                         ],
@@ -859,14 +860,14 @@ class _SceneState extends State<_Scene> with SingleTickerProviderStateMixin {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppIcon(icon, color: AppColors.primary, size: 18),
+          AppIcon(icon, color: AppColors.primary, size: AppIconSize.sm),
           const SizedBox(width: 8),
           Text(
             text,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
-              fontSize: 12.5,
+              fontSize: AppText.small,
             ),
           ),
         ],

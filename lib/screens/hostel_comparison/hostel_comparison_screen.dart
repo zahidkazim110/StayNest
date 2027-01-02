@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
 import '../hostel_details/hostel_details_screen.dart';
+import '../../core/theme/app_text.dart';
 
 class HostelComparisonScreen extends StatefulWidget {
   final List<Hostel> hostels;
@@ -46,7 +47,7 @@ class _HostelComparisonScreenState extends State<HostelComparisonScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text('${selected.length} of 3 selected', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          Text('${selected.length} of 3 selected', style: const TextStyle(color: AppColors.textSecondary, fontSize: AppText.small)),
           const SizedBox(height: 8),
           ...widget.hostels
               .where((hostel) => query.isEmpty || hostel.name.toLowerCase().contains(query) || hostel.area.toLowerCase().contains(query))
@@ -91,7 +92,7 @@ class _HostelComparisonScreenState extends State<HostelComparisonScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(padding: EdgeInsets.all(16), child: Text('Comparison', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary))),
+          const Padding(padding: EdgeInsets.all(16), child: Text('Comparison', style: TextStyle(fontSize: AppText.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary))),
           _row('Monthly rent', items.map((e) => 'PKR ${e.monthlyRent}').toList()),
           _row('Location', items.map((e) => e.area).toList()),
           _row('Distance', items.map((e) => '${e.distanceKm.toStringAsFixed(1)} km').toList()),
@@ -121,11 +122,11 @@ class _HostelComparisonScreenState extends State<HostelComparisonScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+          Text(label, style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
           const SizedBox(height: 7),
           Row(children: values.map((value) => Expanded(child: Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: Text(value, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary), maxLines: 3, overflow: TextOverflow.ellipsis),
+            child: Text(value, style: const TextStyle(fontSize: AppText.small, color: AppColors.textPrimary), maxLines: 3, overflow: TextOverflow.ellipsis),
           ))).toList()),
         ],
       ),

@@ -194,6 +194,63 @@ final Map<String, Widget Function()> allScreens = {
   'OwnerAnalytics': () => const OwnerAnalyticsScreen(),
 };
 
+/// A screen plus the taps that open one of its sheets or popups, so the
+/// layout tests and the screenshots can look at them too.
+class SheetScene {
+  const SheetScene(this.screen, this.open);
+
+  final Widget Function() screen;
+  final Future<void> Function(WidgetTester tester) open;
+}
+
+Future<void> _tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text);
+  if (finder.evaluate().isEmpty) {
+    // Long lists build their rows lazily, so scroll until the row exists.
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 40,
+    );
+  }
+  expect(finder, findsWidgets, reason: 'Could not find "$text" to tap');
+  await tester.ensureVisible(finder.first);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(finder.first);
+}
+
+final Map<String, SheetScene> sheetScenes = {
+  'Sort sheet': SheetScene(
+    () => const DiscoveryScreen(),
+    (tester) => _tapText(tester, 'Recommended'),
+  ),
+  'Filter sheet': SheetScene(
+    () => const DiscoveryScreen(),
+    (tester) => _tapText(tester, 'Filters'),
+  ),
+  'Hostel actions sheet': SheetScene(
+    () => const HostelDetailsScreen(hostel: kTestHostel),
+    (tester) async {
+      final button = find.byTooltip('More options');
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+    },
+  ),
+  'Notification sheet': SheetScene(
+    () => const NotificationCenterScreen(),
+    (tester) => _tapText(tester, 'Booking confirmed'),
+  ),
+  'Help sheet': SheetScene(
+    () => const StudentProfileScreen(),
+    (tester) => _tapText(tester, 'Help'),
+  ),
+  'Logout popup': SheetScene(
+    () => const StudentProfileScreen(),
+    (tester) => _tapText(tester, 'Logout'),
+  ),
+};
+
 const testSizes = <String, Size>{
   'small phone 320x568': Size(320, 568),
   'phone 360x800': Size(360, 800),

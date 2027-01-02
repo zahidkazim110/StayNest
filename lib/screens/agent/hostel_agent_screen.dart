@@ -12,6 +12,9 @@ import '../../models/hostel.dart';
 import '../hostel_comparison/hostel_comparison_screen.dart';
 import '../hostel_details/hostel_details_screen.dart';
 import 'agent_widgets.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/events/app_event.dart';
+import '../../core/events/app_events.dart';
 
 /// One question from the student and everything the agent did about it.
 class _Turn {
@@ -88,6 +91,10 @@ class _HostelAgentScreenState extends State<HostelAgentScreen> {
       _turns.add(turn);
     });
     _scrollToEnd();
+    AppEvents.fire(AppEventName.agentAsked, {
+      'prompt': prompt,
+      'followUp': _lastRun != null,
+    });
 
     _subscription = widget.agent
         .run(prompt, catalog: widget.hostels, previous: _lastRun)
@@ -107,6 +114,14 @@ class _HostelAgentScreenState extends State<HostelAgentScreen> {
             case AgentEventType.finished:
               turn.run = event.run;
               _lastRun = event.run;
+              final run = event.run;
+              if (run != null) {
+                AppEvents.fire(AppEventName.agentAnswered, {
+                  'matches': run.matches.length,
+                  'loosened': run.relaxed.length,
+                  'askedQuestion': run.question != null,
+                });
+              }
           }
         });
         _scrollToEnd();
@@ -279,7 +294,7 @@ class _UserBubble extends StatelessWidget {
               text,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 14.5,
+                fontSize: AppText.body,
                 height: 1.35,
               ),
             ),
@@ -361,8 +376,8 @@ class _AgentCard extends StatelessWidget {
                           const Text(
                             'StayNest Agent',
                             style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              fontSize: AppText.body,
                               color: AppColors.textPrimary,
                             ),
                           ),
@@ -371,7 +386,7 @@ class _AgentCard extends StatelessWidget {
                             child: Text(
                               _status,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: AppText.small,
                                 color: AppColors.textSecondary,
                                 height: 1.3,
                               ),
@@ -430,7 +445,7 @@ class _AgentCard extends StatelessWidget {
               child: Text(
                 'You stopped this search. Ask again whenever you are ready.',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.small,
                   color: AppColors.textSecondary,
                   height: 1.4,
                 ),
@@ -476,8 +491,8 @@ class _Welcome extends StatelessWidget {
                 'What kind of hostel do you need?',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppText.headline,
+                  fontWeight: FontWeight.w700,
                   height: 1.25,
                   color: AppColors.textPrimary,
                 ),
@@ -487,7 +502,7 @@ class _Welcome extends StatelessWidget {
                 'Describe it in your own words. I search the listings, check free beds, rank the options and explain every pick.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   height: 1.45,
                   color: AppColors.textSecondary,
                 ),
@@ -517,7 +532,7 @@ class _Welcome extends StatelessWidget {
                       ),
                       child: AppIcon(
                         item.$1,
-                        size: 20,
+                        size: AppIconSize.sm,
                         color: AppColors.primary,
                       ),
                     ),
@@ -525,7 +540,7 @@ class _Welcome extends StatelessWidget {
                     Text(
                       item.$2,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
                       ),
@@ -539,8 +554,8 @@ class _Welcome extends StatelessWidget {
         const Text(
           'Try asking',
           style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontSize: AppText.body,
+            fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
         ),
@@ -564,7 +579,7 @@ class _Welcome extends StatelessWidget {
                     children: [
                       const AppIcon(
                         AppIcons.autoAwesomeRounded,
-                        size: 18,
+                        size: AppIconSize.sm,
                         color: AppColors.gold,
                       ),
                       const SizedBox(width: 12),
@@ -572,7 +587,7 @@ class _Welcome extends StatelessWidget {
                         child: Text(
                           _prompts[i],
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: AppText.body,
                             height: 1.35,
                             color: AppColors.textPrimary,
                           ),

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key});
@@ -49,7 +50,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       body: loading ? const Center(child: CircularProgressIndicator(color: AppColors.primary)) : ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text('Preferences', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          const Text('Preferences', style: TextStyle(fontSize: AppText.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           const SizedBox(height: 12),
           _card([
             SwitchListTile(
@@ -77,18 +78,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             ),
           ]),
           const SizedBox(height: 22),
-          const Text('Language', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-          const SizedBox(height: 10),
-          _card(const [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: AppIcon(AppIcons.infoOutline, color: AppColors.primary),
-              title: Text('English'),
-              subtitle: Text('StayNest is available in English. Urdu is planned for a later update.'),
-            ),
-          ]),
-          const SizedBox(height: 22),
-          const Text('Privacy & security', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          const Text('Privacy & security', style: TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           const SizedBox(height: 10),
           _card(const [
             ListTile(

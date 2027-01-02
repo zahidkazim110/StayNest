@@ -122,5 +122,40 @@ void main() {
         });
       }
     }
+
+    // Sheets and popups, opened the way a student opens them.
+    for (final scene in sheetScenes.entries) {
+      final number = (++index).toString().padLeft(2, '0');
+      for (final shot in shots.entries) {
+        if (shot.key == 'tall360') continue;
+        testWidgets('$number ${scene.key} ${shot.key}', (tester) async {
+          setScreen(tester, shot.value);
+          final key = GlobalKey();
+          await tester.pumpWidget(
+            RepaintBoundary(key: key, child: testApp(scene.value.screen())),
+          );
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 400)),
+          );
+          await settle(tester);
+          await scene.value.open(tester);
+          await settle(tester);
+          await settle(tester);
+
+          final boundary =
+              tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+          final bytes = await tester.runAsync(() async {
+            final image = await boundary.toImage(pixelRatio: 2);
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
+            return data!.buffer.asUint8List();
+          });
+          final safe = scene.key.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
+          File('build/screenshots/${number}_${safe}_${shot.key}.png')
+              .writeAsBytesSync(bytes!);
+          tester.takeException();
+          await tester.pumpWidget(const SizedBox.shrink());
+        });
+      }
+    }
   }, skip: enabled ? false : 'Set SCREENSHOTS=1 to render screenshots');
 }

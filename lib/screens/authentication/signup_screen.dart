@@ -15,6 +15,7 @@ import '../owner/owner_dashboard_screen.dart';
 import 'login_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class SignupScreen extends StatefulWidget {
   final UserRole selectedRole;
@@ -119,7 +120,7 @@ class _SignupScreenState extends State<SignupScreen> {
         label,
         style: const TextStyle(
           color: AppColors.textPrimary,
-          fontSize: 13,
+          fontSize: AppText.small,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -184,7 +185,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     side: const BorderSide(color: AppColors.border),
                     fixedSize: const Size(44, 44),
                   ),
-                  icon: const AppIcon(AppIcons.arrowBackRounded, size: 20),
+                  icon: const AppIcon(AppIcons.arrowBackRounded, size: AppIconSize.sm),
                 ),
                 const SizedBox(height: 20),
                 Center(
@@ -209,7 +210,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     child: const AppIcon(
                       AppIcons.personAddAlt1Rounded,
                       color: Colors.white,
-                      size: 30,
+                      size: AppIconSize.lg,
                     ),
                   ),
                 ),
@@ -219,8 +220,8 @@ class _SignupScreenState extends State<SignupScreen> {
                     'Create your account',
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 25,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.display,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.7,
                     ),
                   ),
@@ -232,7 +233,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 13,
+                      fontSize: AppText.small,
                     ),
                   ),
                 ),
@@ -258,8 +259,8 @@ class _SignupScreenState extends State<SignupScreen> {
                         'Your details',
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                          fontSize: AppText.subtitle,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -267,7 +268,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         'Fill in the information below to get started.',
                         style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 12,
+                          fontSize: AppText.small,
                         ),
                       ),
                       const SizedBox(height: 22),
@@ -365,7 +366,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             'Already a member?',
                             style: TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 12,
+                              fontSize: AppText.small,
                             ),
                           ),
                           TextButton(
@@ -386,8 +387,8 @@ class _SignupScreenState extends State<SignupScreen> {
                               'Sign in',
                               style: TextStyle(
                                 color: AppColors.primary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
+                                fontSize: AppText.small,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -404,7 +405,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       AppIcon(
                         AppIcons.verifiedUserOutlined,
                         color: AppColors.success,
-                        size: 15,
+                        size: AppIconSize.xs,
                       ),
                       SizedBox(width: 6),
                       Flexible(
@@ -413,7 +414,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.textMuted,
-                            fontSize: 12,
+                            fontSize: AppText.small,
                           ),
                         ),
                       ),

@@ -3,6 +3,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'booking_record.dart';
+import '../core/events/app_event.dart';
+import '../core/events/app_events.dart';
 
 class BookingStorage {
   static const String _storageKey = 'staynest_bookings';
@@ -41,6 +43,14 @@ class BookingStorage {
     final bookings = await getBookings();
     bookings.insert(0, booking);
     await _write(bookings);
+    AppEvents.fire(AppEventName.bookingRequested, {
+      'bookingId': booking.id,
+      'hostel': booking.hostelName,
+      'roomType': booking.roomType,
+      'monthlyRent': booking.monthlyRent,
+      'paymentMethod': booking.paymentMethod,
+      'source': booking.ownerListingId == null ? 'sample' : 'owner',
+    });
   }
 
   /// Changes the status of one booking and returns the updated record, or null
@@ -55,6 +65,15 @@ class BookingStorage {
     );
     bookings[index] = updated;
     await _write(bookings);
+    final name = switch (status) {
+      BookingStatus.confirmed => AppEventName.bookingConfirmed,
+      BookingStatus.declined => AppEventName.bookingDeclined,
+      BookingStatus.cancelled => AppEventName.bookingCancelled,
+      _ => null,
+    };
+    if (name != null) {
+      AppEvents.fire(name, {'bookingId': id, 'hostel': updated.hostelName});
+    }
     return updated;
   }
 

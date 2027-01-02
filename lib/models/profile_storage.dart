@@ -4,6 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'student_profile.dart';
+import '../core/events/app_event.dart';
+import '../core/events/app_events.dart';
 
 class ProfileStorage {
   static const String _profileKey = 'staynest_student_profile';
@@ -28,6 +30,8 @@ class ProfileStorage {
     } else {
       await _secureStorage.delete(key: _cnicKey);
     }
+    // No personal data goes into the event, only the fact that it was saved.
+    AppEvents.fire(AppEventName.profileSaved);
   }
 
   static Future<StudentProfile?> getProfile() async {

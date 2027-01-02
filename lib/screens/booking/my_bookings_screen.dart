@@ -9,6 +9,8 @@ import '../../models/booking_record.dart';
 import '../../models/booking_storage.dart';
 import '../discovery/discovery_screen.dart';
 import 'booking_timeline_screen.dart';
+import '../../core/theme/app_text.dart';
+import '../../components/sheets/app_sheets.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
@@ -94,27 +96,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   }
 
   Future<void> _cancel(BookingRecord booking) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel this booking?'),
-        content: Text(
-          'Your ${booking.roomType} room request at ${booking.hostelName} '
+    final confirmed = await showAppConfirm(
+      context,
+      title: 'Cancel this booking?',
+      message: 'Your ${booking.roomType} room request at ${booking.hostelName} '
           '(${booking.reference}) will be cancelled and the bed becomes '
           'available to other students.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep booking'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Cancel booking'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Cancel booking',
+      cancelLabel: 'Keep booking',
+      icon: AppIcons.eventAvailableRounded,
+      destructive: true,
     );
     if (confirmed != true) return;
 
@@ -221,19 +212,19 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           children: [
             AppIcon(
               AppIcons.calendarMonthOutlined,
-              size: 75,
+              size: AppIconSize.xl,
               color: Colors.grey.shade400,
             ),
             const SizedBox(height: 16),
             const Text(
               'No bookings yet',
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: AppText.headline, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               'When you book a room, the request and its status show up here.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+              style: TextStyle(color: Colors.grey.shade600, fontSize: AppText.body),
             ),
             const SizedBox(height: 18),
             ElevatedButton(
@@ -283,7 +274,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                     Text(
                       booking.hostelName,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: AppText.subtitle,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
@@ -292,7 +283,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                     Text(
                       'Ref ${booking.reference} • requested ${_formatDate(booking.createdAt)}',
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -311,7 +302,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   status,
                   style: TextStyle(
                     color: color,
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -340,7 +331,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             child: Text(
               _statusMessage(booking),
               style: const TextStyle(
-                fontSize: 12.5,
+                fontSize: AppText.small,
                 height: 1.35,
                 color: AppColors.textPrimary,
               ),
@@ -354,7 +345,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               if (hasPhone)
                 OutlinedButton.icon(
                   onPressed: () => Launcher.call(context, booking.hostelPhone),
-                  icon: const AppIcon(AppIcons.phoneOutlined, size: 17),
+                  icon: const AppIcon(AppIcons.phoneOutlined, size: AppIconSize.xs),
                   label: const Text('Call hostel'),
                 ),
               OutlinedButton.icon(
@@ -363,7 +354,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   url: booking.mapsUrl,
                   query: '${booking.hostelName}, ${booking.area}',
                 ),
-                icon: const AppIcon(AppIcons.mapOutlined, size: 17),
+                icon: const AppIcon(AppIcons.mapOutlined, size: AppIconSize.xs),
                 label: const Text('Directions'),
               ),
               if (active)
@@ -384,12 +375,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
       padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
-          AppIcon(icon, size: 18, color: AppColors.primary),
+          AppIcon(icon, size: AppIconSize.sm, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: AppText.small),
             ),
           ),
         ],

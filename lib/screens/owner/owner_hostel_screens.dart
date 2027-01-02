@@ -12,6 +12,8 @@ import '../../core/theme/app_colors.dart';
 import '../../models/owner_hostel.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
+import '../../components/sheets/app_sheets.dart';
 
 export 'owner_bookings_screen.dart';
 
@@ -50,17 +52,14 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
   }
 
   Future<void> _delete(OwnerHostel hostel) async {
-    final confirmed = await showDialog<bool>(context: context, builder: (ctx) =>
-      AlertDialog(
-        title: const Text('Delete hostel?'),
-        content: Text('Remove "${hostel.name}" and all its room records from this device?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete')),
-        ],
-      ));
+    final confirmed = await showAppConfirm(
+      context,
+      title: 'Delete hostel?',
+      message: 'Remove "${hostel.name}" and all its room records from this device?',
+      confirmLabel: 'Delete',
+      icon: AppIcons.homeWorkRounded,
+      destructive: true,
+    );
     if (confirmed == true) {
       await OwnerHostelStorage.deleteHostel(hostel.id);
       _load();
@@ -103,10 +102,10 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                           : const AppIcon(AppIcons.apartmentRounded, color: AppColors.primary)),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(hostel.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                      Text(hostel.name, style: const TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                       const SizedBox(height: 3),
                       Text('${hostel.city} • ${hostel.address}', maxLines: 2,
-                        overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                     ])),
                     PopupMenuButton<String>(icon: const AppIcon(AppIcons.moreVertical),
                       onSelected: (value) {
@@ -122,9 +121,9 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                   if (hostel.imagePaths.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Row(children: [
-                      const AppIcon(AppIcons.photoLibraryOutlined, size: 15, color: AppColors.textSecondary),
+                      const AppIcon(AppIcons.photoLibraryOutlined, size: AppIconSize.xs, color: AppColors.textSecondary),
                       const SizedBox(width: 5),
-                      Text('${hostel.imagePaths.length} photos added', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Text('${hostel.imagePaths.length} photos added', style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                     ]),
                   ],
                   const SizedBox(height: 14),
@@ -137,7 +136,7 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                     _MiniInfo(icon: AppIcons.bedOutlined,
                       label: '${hostel.rooms.fold<int>(0, (sum, room) => sum + room.availableBeds)} beds free'),
                     Text('${hostel.facilities.length} facilities',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                   ]),
                   const SizedBox(height: 14),
                   SizedBox(width: double.infinity, child: OutlinedButton.icon(
@@ -146,7 +145,7 @@ class _OwnerHostelsScreenState extends State<OwnerHostelsScreen> {
                         builder: (_) => ManageRoomsScreen(hostel: hostel)));
                       _load();
                     },
-                    icon: const AppIcon(AppIcons.tuneRounded, size: 18),
+                    icon: const AppIcon(AppIcons.tuneRounded, size: AppIconSize.sm),
                     label: const Text('Manage rooms and availability'),
                   )),
                 ]),
@@ -390,7 +389,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
           ]),
           const SizedBox(height: 7),
           const Text('Use your phone GPS while standing at the hostel, or paste its Google Maps share link.',
-            style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: AppText.small, height: 1.45, color: AppColors.textSecondary)),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _gettingLocation ? null : _useCurrentLocation,
@@ -412,12 +411,12 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
           if (_lat != null && _lng != null) ...[
             const SizedBox(height: 9),
             Row(children: [
-              const AppIcon(AppIcons.checkCircleRounded, color: AppColors.success, size: 17),
+              const AppIcon(AppIcons.checkCircleRounded, color: AppColors.success, size: AppIconSize.xs),
               const SizedBox(width: 6),
               Expanded(child: Text('Pin: ${_lat!.toStringAsFixed(6)}, ${_lng!.toStringAsFixed(6)}',
-                style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600))),
+                style: const TextStyle(fontSize: AppText.small, color: AppColors.success, fontWeight: FontWeight.w600))),
               IconButton(tooltip: 'Copy coordinates', onPressed: () => Clipboard.setData(
-                ClipboardData(text: '$_lat,$_lng')), icon: const AppIcon(AppIcons.copyRounded, size: 17)),
+                ClipboardData(text: '$_lat,$_lng')), icon: const AppIcon(AppIcons.copyRounded, size: AppIconSize.xs)),
             ]),
           ],
         ]),
@@ -458,14 +457,14 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
                 ),
                 Text(
                   '${_imagePaths.length}/8',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary),
                 ),
               ],
             ),
             const SizedBox(height: 5),
             const Text(
               'Photos are stored on this device with your listing. They are not uploaded to a server yet.',
-              style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppText.small, height: 1.4, color: AppColors.textSecondary),
             ),
             if (_imagePaths.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -505,7 +504,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
                             onTap: () => _removePhoto(photoPath),
                             child: const Padding(
                               padding: EdgeInsets.all(5),
-                              child: AppIcon(AppIcons.close, color: Colors.white, size: 16),
+                              child: AppIcon(AppIcons.close, color: Colors.white, size: AppIconSize.xs),
                             ),
                           ),
                         ),
@@ -546,7 +545,7 @@ class _AddHostelScreenState extends State<AddHostelScreen> {
           : Text(widget.existing == null ? 'Save hostel listing' : 'Update hostel listing'))),
       const SizedBox(height: 9),
       const Text('You can add room types, rent and bed availability after saving.',
-        textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.small, color: AppColors.textMuted)),
     ])),
   );
 }
@@ -668,9 +667,9 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
         onPressed: _addRoom, backgroundColor: AppColors.primary, foregroundColor: Colors.white,
         icon: const AppIcon(AppIcons.addRounded), label: const Text('Add room')),
       body: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 100), children: [
-        Text(_hostel.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(_hostel.name, style: const TextStyle(fontSize: AppText.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
         const SizedBox(height: 4),
-        Text('${_hostel.city} • ${_hostel.address}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text('${_hostel.city} • ${_hostel.address}', style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
         const SizedBox(height: 18),
         Row(children: [
           Expanded(child: _RoomSummary(value: _hostel.rooms.length.toString(), label: 'Rooms')),
@@ -696,7 +695,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(room.roomName, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                Text(room.roomType, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Text(room.roomType, style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
               ])),
               PopupMenuButton<String>(icon: const AppIcon(AppIcons.moreVertical), onSelected: (v) {
                 if (v == 'availability') _changeAvailability(room);
@@ -712,7 +711,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
               const Spacer(),
               Text('${room.availableBeds} of ${room.capacity} beds free',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
             ]),
             const SizedBox(height: 8),
             ClipRRect(borderRadius: BorderRadius.circular(8),
@@ -720,7 +719,7 @@ class _ManageRoomsScreenState extends State<ManageRoomsScreen> {
                 minHeight: 7, color: AppColors.primary, backgroundColor: AppColors.primaryLight)),
             if (room.facilities.isNotEmpty) ...[
               const SizedBox(height: 9),
-              Text(room.facilities.join(' • '), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text(room.facilities.join(' • '), style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
             ],
           ]),
         )),
@@ -797,7 +796,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
           child: _saving ? const CircularProgressIndicator(color: Colors.white) : const Text('Save profile'))),
         const SizedBox(height: 18),
         const Text('Profile details are currently stored locally on this device. Cloud account sync will be enabled with the StayNest backend.',
-          textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.textMuted)),
+          textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.small, height: 1.5, color: AppColors.textMuted)),
       ]),
   );
 }
@@ -809,12 +808,12 @@ class _FormIntro extends StatelessWidget {
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(
       color: AppColors.primaryLight, borderRadius: BorderRadius.circular(15)),
-      child: AppIcon(icon, color: AppColors.primary, size: 27)),
+      child: AppIcon(icon, color: AppColors.primary, size: AppIconSize.md)),
     const SizedBox(width: 13),
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+      Text(title, style: const TextStyle(fontSize: AppText.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: 5),
-      Text(subtitle, style: const TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary)),
+      Text(subtitle, style: const TextStyle(fontSize: AppText.small, height: 1.45, color: AppColors.textSecondary)),
     ])),
   ]);
 }
@@ -824,9 +823,9 @@ class _SectionHeading extends StatelessWidget {
   const _SectionHeading(this.title, this.subtitle);
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+    Text(title, style: const TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
     const SizedBox(height: 4),
-    Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+    Text(subtitle, style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
   ]);
 }
 
@@ -836,7 +835,7 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+    child: Text(text, style: const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
   );
 }
 
@@ -845,8 +844,8 @@ class _MiniInfo extends StatelessWidget {
   const _MiniInfo({required this.icon, required this.label});
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-    AppIcon(icon, size: 15, color: AppColors.primary), const SizedBox(width: 4),
-    Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+    AppIcon(icon, size: AppIconSize.xs, color: AppColors.primary), const SizedBox(width: 4),
+    Text(label, style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
   ]);
 }
 
@@ -857,9 +856,9 @@ class _RoomSummary extends StatelessWidget {
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
     child: Column(children: [
-      Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary)),
+      Text(value, style: const TextStyle(fontSize: AppText.title, fontWeight: FontWeight.bold, color: AppColors.primary)),
       const SizedBox(height: 3),
-      Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text(label, style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
     ]));
 }
 
@@ -871,11 +870,11 @@ class _EmptyOwnerState extends StatelessWidget {
   Widget build(BuildContext context) => Center(child: Padding(
     padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Container(padding: const EdgeInsets.all(20), decoration: const BoxDecoration(
-        color: AppColors.primaryLight, shape: BoxShape.circle), child: AppIcon(icon, size: 35, color: AppColors.primary)),
+        color: AppColors.primaryLight, shape: BoxShape.circle), child: AppIcon(icon, size: AppIconSize.lg, color: AppColors.primary)),
       const SizedBox(height: 17),
-      Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+      Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppText.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: 8),
-      Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.5, color: AppColors.textSecondary)),
+      Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppText.small, height: 1.5, color: AppColors.textSecondary)),
       if (actionLabel != null && onAction != null) ...[
         const SizedBox(height: 18), ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
       ],

@@ -37,6 +37,10 @@ The agent works in steps, the way a person would: it reads the request, searches
 
 In this version the agent runs on the phone over the four demo hostels, with no AI service and no internet. It sits behind a small `HostelAgent` interface, so a backend agent (an LLM that calls the same search, availability and ranking tools on a server) can replace it without changing any screen.
 
+## Look and feel
+
+One font (Plus Jakarta Sans) and one size scale for text (`AppText`) and icons (`AppIconSize`), so every screen looks the same. Icons are plain vector icons, the way real apps draw them. Pop-ups and pull-up sheets come from `lib/components/sheets`. Every real action (sign-up, saving a hostel, a booking, an agent question) also fires a named event (`lib/core/events`), so a backend can later collect them. Nothing leaves the phone yet.
+
 ## Project status
 
 This is the frontend, with four demo hostels. Listings and bookings are saved on the phone, so they do not reach other devices yet, and no real payment is taken. A backend with a live AI agent is the next step.
@@ -47,7 +51,8 @@ This is the frontend, with four demo hostels. Listings and bookings are saved on
 |---|---|
 | `lib/screens` | One folder for each screen or flow |
 | `lib/agent` | The hostel agent: request parser, search and ranking tools, step events |
-| `lib/components` | Shared widgets and motion |
+| `lib/components` | Shared widgets, sheets and motion |
+| `lib/core/events` | Named app events and the on-device outbox for a future backend |
 | `lib/models` | Data models and the demo hostels |
 | `test` | Tests, including one that takes screenshots |
 

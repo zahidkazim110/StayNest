@@ -1,6 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'user_role.dart';
+import '../core/events/app_event.dart';
+import '../core/events/app_events.dart';
 
 /// Remembers whether onboarding was completed and which role is signed in,
 /// so the app can reopen where the user left off.
@@ -22,11 +24,13 @@ class SessionStorage {
   static Future<void> saveSession(UserRole role) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_roleKey, role.name);
+    AppEvents.fire(AppEventName.userLoggedIn, {'role': role.name});
   }
 
   static Future<void> clearSession() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_roleKey);
+    AppEvents.fire(AppEventName.userLoggedOut);
   }
 
   static Future<bool> isOnboardingDone() async {

@@ -6,12 +6,16 @@ import '../../components/cards/hostel_card.dart';
 import '../../core/theme/app_colors.dart';
 import '../../components/cards/hostel_card_skeleton.dart';
 import '../../components/motion/motion.dart';
+import '../../components/sheets/app_sheets.dart';
+import '../../core/events/app_event.dart';
+import '../../core/events/app_events.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/theme/app_icons.dart';
 import '../../models/hostel.dart';
 import '../../models/hostel_activity_storage.dart';
 import '../../models/hostel_catalog.dart';
 import '../hostel_details/hostel_details_screen.dart';
+import '../../core/theme/app_text.dart';
 
 /// Browse every hostel: pick a city, search, filter and sort.
 class DiscoveryScreen extends StatefulWidget {
@@ -192,58 +196,69 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     if (mounted) _load();
   }
 
+  IconData _sortIcon(String option) {
+    switch (option) {
+      case 'Lowest price':
+        return AppIcons.paymentsOutlined;
+      case 'Highest rating':
+        return AppIcons.starRounded;
+      case 'Nearest':
+        return AppIcons.nearMeOutlined;
+      default:
+        return AppIcons.autoAwesome;
+    }
+  }
+
+  Future<void> _showSort() async {
+    final choice = await showAppSheet<String>(
+      context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AppSheetHeader(
+            title: 'Sort hostels',
+            subtitle: 'Choose how the list is ordered.',
+            icon: AppIcons.tuneRounded,
+          ),
+          for (final option in _sortOptions)
+            AppSheetOption(
+              icon: _sortIcon(option),
+              label: option,
+              selected: option == _sortBy,
+              onTap: () => Navigator.pop(sheetContext, option),
+            ),
+        ],
+      ),
+    );
+
+    if (choice == null || !mounted || choice == _sortBy) return;
+    setState(() => _sortBy = choice);
+    AppEvents.fire(AppEventName.searchSorted, {'sort': choice});
+  }
+
   void _showFilters() {
     var budget = _budget;
     var roomType = _roomType;
     var onlyAvailable = _onlyAvailable;
     final facilities = {..._facilities};
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    showAppSheet<void>(
+      context,
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setSheet) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              padding: EdgeInsets.fromLTRB(
-                20,
-                12,
-                20,
-                MediaQuery.of(context).viewInsets.bottom + 20,
-              ),
-              child: SafeArea(
-                top: false,
-                child: SingleChildScrollView(
-                  child: Column(
+            return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Center(
-                        child: Container(
-                          height: 4,
-                          width: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.border,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
                       Row(
                         children: [
                           const Expanded(
-                            child: Text(
-                              'Filters',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                              ),
+                            child: AppSheetHeader(
+                              title: 'Filters',
+                              subtitle: 'Narrow the list to what you need.',
+                              icon: AppIcons.tuneRounded,
                             ),
                           ),
                           TextButton(
@@ -338,15 +353,19 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                                 ..clear()
                                 ..addAll(facilities);
                             });
+                            AppEvents.fire(AppEventName.filtersApplied, {
+                              'minRent': budget.start.round(),
+                              'maxRent': budget.end.round(),
+                              'roomType': roomType,
+                              'onlyAvailable': onlyAvailable,
+                              'facilities': facilities.length,
+                            });
                             Navigator.pop(sheetContext);
                           },
                           child: const Text('Show results'),
                         ),
                       ),
                     ],
-                  ),
-                ),
-              ),
             );
           },
         );
@@ -358,7 +377,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     return Text(
       text,
       style: const TextStyle(
-        fontSize: 15,
+        fontSize: AppText.body,
         fontWeight: FontWeight.w700,
         color: AppColors.textPrimary,
       ),
@@ -379,6 +398,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: (_) => setState(() {}),
+              onSubmitted: (query) {
+                if (query.trim().isEmpty) return;
+                AppEvents.fire(AppEventName.searchPerformed, {
+                  'query': query.trim(),
+                  'city': _city,
+                  'results': _results.length,
+                });
+              },
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Search by hostel, area or facility',
@@ -394,7 +421,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                           _searchController.clear();
                           setState(() {});
                         },
-                        icon: const AppIcon(AppIcons.closeRounded, size: 18),
+                        icon: const AppIcon(AppIcons.closeRounded, size: AppIconSize.sm),
                       ),
                 filled: true,
                 fillColor: AppColors.surface,
@@ -442,25 +469,16 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: AppText.small,
                     ),
                   ),
                 ),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                PopupMenuButton<String>(
-                  tooltip: 'Sort hostels',
-                  initialValue: _sortBy,
-                  onSelected: (value) => setState(() => _sortBy = value),
-                  itemBuilder: (context) => _sortOptions
-                      .map(
-                        (option) => PopupMenuItem<String>(
-                          value: option,
-                          child: Text(option),
-                        ),
-                      )
-                      .toList(),
+                InkWell(
+                  onTap: _showSort,
+                  borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -472,13 +490,13 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                           style: const TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
-                            fontSize: 13,
+                            fontSize: AppText.small,
                           ),
                         ),
                         const SizedBox(width: 2),
                         const AppIcon(
                           AppIcons.dropdown,
-                          size: 14,
+                          size: AppIconSize.xs,
                           color: AppColors.primary,
                         ),
                       ],
@@ -487,7 +505,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 ),
                 TextButton.icon(
                   onPressed: _showFilters,
-                  icon: const AppIcon(AppIcons.tuneRounded, size: 18),
+                  icon: const AppIcon(AppIcons.tuneRounded, size: AppIconSize.sm),
                   label: Text(
                     _activeFilterCount == 0
                         ? 'Filters'
@@ -561,13 +579,13 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const AppIcon(AppIcons.searchRounded, size: 54),
+            const AppIcon(AppIcons.searchRounded, size: AppIconSize.xl),
             const SizedBox(height: 14),
             const Text(
               'No hostels match',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontSize: AppText.title,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),

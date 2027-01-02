@@ -6,6 +6,7 @@ import 'login_screen.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
 import '../../components/motion/motion.dart';
+import '../../core/theme/app_text.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
@@ -21,8 +22,8 @@ class RoleSelectionScreen extends StatelessWidget {
           'Choose your role',
           style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
+            fontSize: AppText.subtitle,
+            fontWeight: FontWeight.w700,
           ),
         ),
         centerTitle: true,
@@ -45,8 +46,8 @@ class RoleSelectionScreen extends StatelessWidget {
                       'I am here as a...',
                       style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -55,7 +56,7 @@ class RoleSelectionScreen extends StatelessWidget {
                       'Choose the option that best describes you.',
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: AppText.small,
                       ),
                     ),
                   ],
@@ -107,7 +108,7 @@ class RoleSelectionScreen extends StatelessWidget {
                   AppIcon(
                     AppIcons.lockOutlineRounded,
                     color: AppColors.success,
-                    size: 14,
+                    size: AppIconSize.xs,
                   ),
                   SizedBox(width: 6),
                   Flexible(
@@ -116,7 +117,7 @@ class RoleSelectionScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textMuted,
-                        fontSize: 12,
+                        fontSize: AppText.small,
                       ),
                     ),
                   ),
@@ -159,9 +160,9 @@ class RoleSelectionScreen extends StatelessWidget {
                   'Welcome to StayNest',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 25,
+                    fontSize: AppText.display,
                     height: 1.15,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.7,
                   ),
                 ),
@@ -170,7 +171,7 @@ class RoleSelectionScreen extends StatelessWidget {
                   'A comfortable place to stay is just a few steps away. Tell us how you plan to use the app.',
                   style: TextStyle(
                     color: Color(0xFFE1F3EF),
-                    fontSize: 13,
+                    fontSize: AppText.small,
                     height: 1.55,
                   ),
                 ),
@@ -236,7 +237,7 @@ class _RoleCard extends StatelessWidget {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: AppIcon(icon, color: AppColors.primary, size: 30),
+                child: AppIcon(icon, color: AppColors.primary, size: AppIconSize.lg),
               ),
               const SizedBox(width: 15),
               Expanded(
@@ -247,8 +248,8 @@ class _RoleCard extends StatelessWidget {
                       title,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -257,7 +258,7 @@ class _RoleCard extends StatelessWidget {
                       description,
                       style: const TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 12.5,
+                        fontSize: AppText.small,
                         height: 1.45,
                       ),
                     ),
@@ -275,7 +276,7 @@ class _RoleCard extends StatelessWidget {
                 child: const AppIcon(
                   AppIcons.arrowForwardRounded,
                   color: Colors.white,
-                  size: 16,
+                  size: AppIconSize.xs,
                 ),
               ),
             ],

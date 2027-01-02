@@ -8,6 +8,7 @@ import '../../core/utils/responsive.dart';
 import '../../models/owner_hostel.dart';
 import '../../core/theme/app_icons.dart';
 import '../../components/app_icon.dart';
+import '../../core/theme/app_text.dart';
 
 class OwnerAnalyticsScreen extends StatefulWidget {
   const OwnerAnalyticsScreen({super.key});
@@ -58,10 +59,10 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 const Text('Your property performance',
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                  style: TextStyle(fontSize: AppText.headline, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 const SizedBox(height: 5),
                 const Text('Calculated from the hostel and room information saved on this device.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                 const SizedBox(height: 18),
                 StatGrid(
                     columns: context.cardColumns * 2, gap: 10,
@@ -80,14 +81,14 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                     borderRadius: BorderRadius.circular(18)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const Text('Estimated monthly occupied-bed revenue',
-                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      style: TextStyle(color: Colors.white70, fontSize: AppText.small)),
                     const SizedBox(height: 7),
                     Text('PKR ${monthlyEstimate.toString().replaceAllMapped(
                       RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}',
-                      style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: Colors.white, fontSize: AppText.display, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 5),
                     const Text('Estimate only; based on occupied beds × monthly rent per bed.',
-                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      style: TextStyle(color: Colors.white70, fontSize: AppText.small)),
                   ]),
                 ),
                 const SizedBox(height: 22),
@@ -96,10 +97,10 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Text('${(occupancy * 100).round()}%',
-                        style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                        style: const TextStyle(fontSize: AppText.display, fontWeight: FontWeight.bold, color: AppColors.primary)),
                       const Spacer(),
                       Text('$occupiedBeds occupied / $totalBeds beds',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                     ]),
                     const SizedBox(height: 10),
                     ClipRRect(borderRadius: BorderRadius.circular(8),
@@ -109,7 +110,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                     Text(totalBeds == 0 ? 'Add rooms to start tracking occupancy.'
                       : availableBeds == 0 ? 'All listed beds are currently marked occupied.'
                       : 'You have $availableBeds beds available to students.',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                   ]),
                 ),
                 const SizedBox(height: 14),
@@ -117,7 +118,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                   title: 'Performance by hostel',
                   child: hostels.isEmpty
                     ? const Text('Add your first hostel and its rooms to see property performance here.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+                        style: TextStyle(fontSize: AppText.small, color: AppColors.textSecondary))
                     : Column(children: hostels.map((hostel) {
                         final capacity = hostel.rooms.fold<int>(0, (sum, r) => sum + r.capacity);
                         final free = hostel.rooms.fold<int>(0, (sum, r) => sum + r.availableBeds);
@@ -128,13 +129,13 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
                               Expanded(child: Text(hostel.name,
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                                style: const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
                               Text('${(rate * 100).round()}%',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                                style: const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.bold, color: AppColors.primary)),
                             ]),
                             const SizedBox(height: 4),
                             Text('$used occupied • $free available • $capacity total',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
                             const SizedBox(height: 7),
                             ClipRRect(borderRadius: BorderRadius.circular(8),
                               child: LinearProgressIndicator(value: rate, minHeight: 8,
@@ -157,7 +158,7 @@ class _OwnerAnalyticsScreenState extends State<OwnerAnalyticsScreen> {
                 const SizedBox(height: 20),
                 if (snapshot.hasError)
                   const Text('Could not load owner analytics. Pull down to retry.',
-                    style: TextStyle(color: AppColors.error, fontSize: 12)),
+                    style: TextStyle(color: AppColors.error, fontSize: AppText.small)),
               ],
             ),
           );
@@ -178,7 +179,7 @@ class _Panel extends StatelessWidget {
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17),
       border: Border.all(color: AppColors.border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+      Text(title, style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
       const SizedBox(height: 15),
       child,
     ]),
@@ -193,7 +194,7 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const valueStyle = TextStyle(
-      fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.6,
+      fontSize: AppText.headline, fontWeight: FontWeight.w700, letterSpacing: -0.6,
       color: AppColors.textPrimary);
     final number = int.tryParse(value);
     return Container(
@@ -209,14 +210,14 @@ class _MetricCard extends StatelessWidget {
         Container(
           height: 36, width: 36,
           decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
-          child: AppIcon(icon, color: AppColors.primary, size: 20)),
+          child: AppIcon(icon, color: AppColors.primary, size: AppIconSize.sm)),
         const SizedBox(height: 10),
         if (number == null)
           Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle)
         else
           CountUp(value: number, style: valueStyle),
         Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          style: const TextStyle(fontSize: AppText.small, color: AppColors.textSecondary)),
       ]),
     );
   }
@@ -229,8 +230,8 @@ class _Insight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    AppIcon(icon, color: AppColors.primary, size: 18),
+    AppIcon(icon, color: AppColors.primary, size: AppIconSize.sm),
     const SizedBox(width: 9),
-    Expanded(child: Text(text, style: const TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary))),
+    Expanded(child: Text(text, style: const TextStyle(fontSize: AppText.small, height: 1.45, color: AppColors.textSecondary))),
   ]);
 }
