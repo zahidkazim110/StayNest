@@ -208,7 +208,7 @@ Future<void> _tapText(WidgetTester tester, String text) async {
   if (finder.evaluate().isEmpty) {
     // Long lists build their rows lazily, so scroll until the row exists.
     await tester.scrollUntilVisible(
-      finder.first,
+      finder,
       200,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 40,
